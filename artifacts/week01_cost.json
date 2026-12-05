@@ -1,0 +1,78 @@
+{
+  "source": "local model run",
+  "model": "qwen3:4b-instruct",
+  "temperature": 0.0,
+  "endpoint": "http://127.0.0.1:11435",
+  "rows": [
+    {
+      "case": "short",
+      "model": "qwen3:4b-instruct",
+      "seconds": 0.189,
+      "prompt_tokens": 20,
+      "completion_tokens": 3
+    },
+    {
+      "case": "long",
+      "model": "qwen3:4b-instruct",
+      "seconds": 4.397,
+      "prompt_tokens": 38,
+      "completion_tokens": 200
+    }
+  ],
+  "cold_warm": {
+    "model": "qwen3:4b-instruct",
+    "cold_seconds": 106.301,
+    "cold_prompt_tokens": 38,
+    "cold_completion_tokens": 200,
+    "warm_seconds": 4.253,
+    "warm_prompt_tokens": 38,
+    "warm_completion_tokens": 200,
+    "stop_command_returncode": 0
+  },
+  "hosted_estimates": {
+    "small": {
+      "one_case_eur": 0.000168,
+      "per_1000_cases_eur": 0.1676,
+      "course_total_eur": 0.4693,
+      "cases_per_night": 200,
+      "nights": 14,
+      "price_list_date": "2026-08-10"
+    },
+    "large": {
+      "one_case_eur": 0.012456,
+      "per_1000_cases_eur": 12.456,
+      "course_total_eur": 34.8768,
+      "cases_per_night": 200,
+      "nights": 14,
+      "price_list_date": "2026-08-10"
+    }
+  },
+  "price_list_date": "2026-08-10",
+  "hosted_estimates_are_not_measurements": true,
+  "resident_memory_probe": {
+    "source": "Ollama /api/ps after the warm measurement",
+    "observed_at": "2026-12-02T16:48:30+00:00",
+    "models": [
+      {
+        "name": "qwen3:4b-instruct",
+        "model": "qwen3:4b-instruct",
+        "size": 3877571133,
+        "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+        "details": {
+          "parent_model": "",
+          "format": "gguf",
+          "family": "qwen3",
+          "families": [
+            "qwen3"
+          ],
+          "parameter_size": "4.0B",
+          "quantization_level": "Q4_K_M"
+        },
+        "expires_at": "2026-12-02T17:51:39.1102913+01:00",
+        "size_vram": 3877571133,
+        "context_length": 8192,
+        "runner": "llamacpp"
+      }
+    ]
+  }
+}

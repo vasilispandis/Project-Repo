@@ -1,0 +1,35 @@
+{
+  "case_id": "RB-2026-0042",
+  "verdict": "edit",
+  "by": "a.muller",
+  "submitted": true,
+  "decision": "edit",
+  "arguments": {
+    "topic": "parking vignette",
+    "fee": {
+      "fee_eur": 55.0,
+      "period": "year"
+    }
+  },
+  "changed_fields": {
+    "fee": {
+      "before": {
+        "fee_eur": 60.0,
+        "period": "year"
+      },
+      "after": {
+        "fee_eur": 55.0,
+        "period": "year"
+      }
+    }
+  },
+  "evidence": [
+    "The resident parking vignette costs 60 EUR a year."
+  ],
+  "events": [
+    "gather:ok:1:fallback=false",
+    "price:ok:1",
+    "draft:complete",
+    "gate:edit:a.muller"
+  ]
+}

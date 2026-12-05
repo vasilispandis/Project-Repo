@@ -1,0 +1,47 @@
+{
+  "source": "course fixture replay",
+  "wall_clock_is_live_measurement": false,
+  "model": "qwen3:4b-instruct",
+  "router_hits": 20,
+  "total": 24,
+  "unambiguous": [
+    17,
+    20
+  ],
+  "per_route": {
+    "request": [
+      6,
+      7
+    ],
+    "info": [
+      5,
+      5
+    ],
+    "status": [
+      4,
+      4
+    ],
+    "complaint": [
+      4,
+      4
+    ],
+    "other": [
+      1,
+      4
+    ]
+  },
+  "confusion": {
+    "other->info": 2,
+    "other->complaint": 1,
+    "request->complaint": 1
+  },
+  "policy_fired": {
+    "below_threshold": 1
+  },
+  "evidence_ok": 24,
+  "monolith_tokens": 9280,
+  "router_tokens": 13263,
+  "routing_call_tokens": 8710,
+  "goldset_source": "own",
+  "goldset_cases": 40
+}

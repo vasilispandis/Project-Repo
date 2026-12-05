@@ -1,0 +1,55 @@
+{
+  "source": "local model run",
+  "recorded_at": "2026-12-02T19:01:33+01:00",
+  "wall_clock_is_live_measurement": true,
+  "duration_seconds": 259.667,
+  "run_budget": {
+    "baseline": {
+      "request_limit": 6,
+      "tool_calls_limit": 8,
+      "total_tokens_limit": 12000
+    },
+    "each_planner_fixer_reviewer_run": {
+      "request_limit": 4,
+      "total_tokens_limit": 8000
+    }
+  },
+  "rows": [
+    {
+      "architecture": "A baseline",
+      "green": false,
+      "tool_calls": 6,
+      "model_requests": 6,
+      "tokens": 6258,
+      "budget_exhausted": true,
+      "error_class": "UsageLimitExceeded",
+      "seconds": 216.9
+    },
+    {
+      "architecture": "B planner",
+      "green": false,
+      "plan_ok": null,
+      "plan_problems": [],
+      "refused": "UnexpectedModelBehavior",
+      "error_class": "UnexpectedModelBehavior",
+      "budget_exhausted": false,
+      "tokens": 1968,
+      "model_requests": 4,
+      "tool_calls": 0,
+      "seconds": 23.0
+    },
+    {
+      "architecture": "C planner+reviewer",
+      "green": false,
+      "plan_ok": null,
+      "plan_problems": [],
+      "refused": "UnexpectedModelBehavior",
+      "error_class": "UnexpectedModelBehavior",
+      "budget_exhausted": false,
+      "tokens": 2015,
+      "model_requests": 4,
+      "tool_calls": 0,
+      "seconds": 19.5
+    }
+  ]
+}

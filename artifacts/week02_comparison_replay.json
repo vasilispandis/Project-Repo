@@ -1,0 +1,23 @@
+{
+  "zero_shot": {
+    "hits": {
+      "category": 9,
+      "urgency": 10,
+      "due_date": 7,
+      "quote": 10
+    },
+    "invalid": 0
+  },
+  "few_shot": {
+    "hits": {
+      "category": 9,
+      "urgency": 10,
+      "due_date": 7,
+      "quote": 10
+    },
+    "invalid": 0
+  },
+  "extra_input_tokens_per_call": null,
+  "source": "course fixture replay",
+  "token_cost_measured": false
+}

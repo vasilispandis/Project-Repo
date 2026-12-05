@@ -1,0 +1,49 @@
+{
+  "source": "local model run",
+  "model": "qwen3:4b-instruct",
+  "temperature_values": [
+    0.0,
+    1.0
+  ],
+  "runs_per_cell": 6,
+  "fixture_recorded_at": null,
+  "wall_clock_is_live_measurement": true,
+  "rows": [
+    {
+      "cell": "closed_short|t00",
+      "n": 6,
+      "distinct": 1,
+      "mean_chars": 10,
+      "median_latency_s": 0.077,
+      "min_latency_s": 0.073,
+      "max_latency_s": 0.338
+    },
+    {
+      "cell": "closed_short|t10",
+      "n": 6,
+      "distinct": 1,
+      "mean_chars": 10,
+      "median_latency_s": 0.076,
+      "min_latency_s": 0.074,
+      "max_latency_s": 0.086
+    },
+    {
+      "cell": "open_list|t00",
+      "n": 6,
+      "distinct": 1,
+      "mean_chars": 189,
+      "median_latency_s": 0.808,
+      "min_latency_s": 0.772,
+      "max_latency_s": 0.905
+    },
+    {
+      "cell": "open_list|t10",
+      "n": 6,
+      "distinct": 6,
+      "mean_chars": 194,
+      "median_latency_s": 0.929,
+      "min_latency_s": 0.715,
+      "max_latency_s": 1.104
+    }
+  ]
+}

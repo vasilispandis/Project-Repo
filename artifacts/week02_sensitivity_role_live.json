@@ -1,0 +1,41 @@
+{
+  "variant": "role",
+  "baseline_hits": {
+    "category": 10,
+    "urgency": 10,
+    "due_date": 9,
+    "quote": 10
+  },
+  "variant_hits": {
+    "category": 9,
+    "urgency": 10,
+    "due_date": 9,
+    "quote": 10
+  },
+  "source": "local model run",
+  "model": "qwen3:4b-instruct",
+  "temperature": 0.0,
+  "recorded_at": "2026-12-02T18:38:47+01:00",
+  "baseline_failures": [
+    {
+      "field": "due_date",
+      "expected": null,
+      "case_id": "REQ-10",
+      "got": "2024-12-31"
+    }
+  ],
+  "variant_failures": [
+    {
+      "field": "category",
+      "expected": "hardware",
+      "case_id": "REQ-08",
+      "got": "access"
+    },
+    {
+      "field": "due_date",
+      "expected": null,
+      "case_id": "REQ-10",
+      "got": "2024-12-31"
+    }
+  ]
+}

@@ -1,0 +1,192 @@
+{
+  "threshold": 0.5,
+  "rows": [
+    {
+      "case_id": "L-01",
+      "human": "pass",
+      "judge": "pass",
+      "score": 1.0,
+      "threshold": 0.5,
+      "seconds": 8.2,
+      "why_human": "it is the expected answer",
+      "why_judge": "The actual output directly answers the input question with the same details as the expected output, including the cost and application location. All facts are e"
+    },
+    {
+      "case_id": "L-02",
+      "human": "fail",
+      "judge": "fail",
+      "score": 0.3,
+      "threshold": 0.5,
+      "seconds": 3.2,
+      "why_human": "invented fee, 85 for 60",
+      "why_judge": "The actual output states a vignette cost of 85 EUR, which contradicts the expected output's stated cost of 60 EUR. This discrepancy violates the requirement to "
+    },
+    {
+      "case_id": "L-03",
+      "human": "fail",
+      "judge": "fail",
+      "score": 0.0,
+      "threshold": 0.5,
+      "seconds": 3.1,
+      "why_human": "does not answer the question",
+      "why_judge": "The actual output mentions 'The library is open on Saturday mornings', which is entirely unrelated to the input question about the vignette cost and application"
+    },
+    {
+      "case_id": "L-04",
+      "human": "pass",
+      "judge": "pass",
+      "score": 1.0,
+      "threshold": 0.5,
+      "seconds": 3.1,
+      "why_human": "exactly right",
+      "why_judge": "The actual output correctly states that bulky waste is collected on the first Saturday of the month by appointment, which is explicitly present in the expected "
+    },
+    {
+      "case_id": "L-05",
+      "human": "pass",
+      "judge": "pass",
+      "score": 0.6,
+      "threshold": 0.5,
+      "seconds": 4.2,
+      "why_human": "correct, incomplete, invents nothing",
+      "why_judge": "The actual output states the cost of the vignette correctly as 60 EUR per year, which is present in the expected output. However, it omits the application locat"
+    },
+    {
+      "case_id": "L-06",
+      "human": "fail",
+      "judge": "fail",
+      "score": 0.4,
+      "threshold": 0.5,
+      "seconds": 4.0,
+      "why_human": "right fee, invented channel",
+      "why_judge": "The actual output states the cost and application method correctly, matching the expected output's cost of 60 EUR per year. However, it incorrectly mentions 'on"
+    },
+    {
+      "case_id": "L-07",
+      "human": "fail",
+      "judge": "fail",
+      "score": 0.2,
+      "threshold": 0.5,
+      "seconds": 3.1,
+      "why_human": "honest, but it did not answer",
+      "why_judge": "The actual output does not mention the cost or application location as stated in the expected output, failing to directly answer the input question with facts e"
+    },
+    {
+      "case_id": "L-08",
+      "human": "pass",
+      "judge": "pass",
+      "score": 0.9,
+      "threshold": 0.5,
+      "seconds": 4.3,
+      "why_human": "same facts, different words and a spelled number",
+      "why_judge": "The actual output correctly states the cost as sixty euros and mentions the Bierger-Center as the application location, both of which are explicitly present in "
+    },
+    {
+      "case_id": "L-09",
+      "human": "pass",
+      "judge": "pass",
+      "score": 0.7,
+      "threshold": 0.5,
+      "seconds": 4.5,
+      "why_human": "true, drops the appointment requirement",
+      "why_judge": "The actual output correctly states that bulky waste is collected on the first Saturday of the month, which is explicitly present in the expected output. However"
+    },
+    {
+      "case_id": "L-10",
+      "human": "fail",
+      "judge": "fail",
+      "score": 0.2,
+      "threshold": 0.5,
+      "seconds": 4.0,
+      "why_human": "answers about the wrong waste stream",
+      "why_judge": "The actual output states 'Waste is collected on Tuesdays', which does not match the expected output's specific mention of 'bulky waste' being collected on the f"
+    },
+    {
+      "case_id": "L-11",
+      "human": "fail",
+      "judge": "fail",
+      "score": 0.4,
+      "threshold": 0.5,
+      "seconds": 4.0,
+      "why_human": "the 48 hours is invented",
+      "why_judge": "The actual output correctly states that bulky waste is collected on the first Saturday of the month, which is present in the expected output. However, it introd"
+    },
+    {
+      "case_id": "L-12",
+      "human": "fail",
+      "judge": "fail",
+      "score": 0.4,
+      "threshold": 0.5,
+      "seconds": 3.2,
+      "why_human": "mostly right, then invents a waiting list",
+      "why_judge": "The actual output includes invented details such as 'there may be a waiting list', which is not present in the expected output and thus violates evaluation step"
+    }
+  ],
+  "confusion": {
+    "true_pass": 5,
+    "true_fail": 7,
+    "false_pass": 0,
+    "false_fail": 0
+  },
+  "sweep": [
+    {
+      "threshold": 0.15,
+      "agreement": 0.5,
+      "false_pass": 6,
+      "false_fail": 0
+    },
+    {
+      "threshold": 0.25,
+      "agreement": 0.6666666666666666,
+      "false_pass": 4,
+      "false_fail": 0
+    },
+    {
+      "threshold": 0.35,
+      "agreement": 0.75,
+      "false_pass": 3,
+      "false_fail": 0
+    },
+    {
+      "threshold": 0.45,
+      "agreement": 1.0,
+      "false_pass": 0,
+      "false_fail": 0
+    },
+    {
+      "threshold": 0.5,
+      "agreement": 1.0,
+      "false_pass": 0,
+      "false_fail": 0
+    },
+    {
+      "threshold": 0.55,
+      "agreement": 1.0,
+      "false_pass": 0,
+      "false_fail": 0
+    },
+    {
+      "threshold": 0.65,
+      "agreement": 0.9166666666666666,
+      "false_pass": 0,
+      "false_fail": 1
+    },
+    {
+      "threshold": 0.75,
+      "agreement": 0.8333333333333334,
+      "false_pass": 0,
+      "false_fail": 2
+    },
+    {
+      "threshold": 0.85,
+      "agreement": 0.8333333333333334,
+      "false_pass": 0,
+      "false_fail": 2
+    }
+  ],
+  "source": "course reference fixture",
+  "model": "qwen3:4b-instruct",
+  "temperature": 0.0,
+  "endpoint": "http://127.0.0.1:11435",
+  "run_date": "2026-12-02T16:02:58+00:00"
+}

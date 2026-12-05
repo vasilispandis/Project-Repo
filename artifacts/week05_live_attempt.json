@@ -1,0 +1,18 @@
+{
+  "week": 5,
+  "architecture": "A baseline",
+  "source": "live local model attempt, incomplete",
+  "model": "qwen2.5:7b",
+  "endpoint": "http://127.0.0.1:11435",
+  "process_started_at_local": "2026-12-02T17:49:21+01:00",
+  "last_completed_response_at_local": "2026-12-02T17:59:41+01:00",
+  "completed_chat_completion_requests": 18,
+  "run_completed": false,
+  "final_answer_received": false,
+  "tests_run": false,
+  "pass_count": null,
+  "stopped_after_minutes_at_least": 10.3,
+  "stop_reason": "The Pydantic AI baseline continued its tool loop without returning. It was interrupted after 18 completed model responses.",
+  "interpretation": "This is evidence that the baseline did not finish in the observed window, not an accuracy result. The request count comes from the local Ollama server log and is not the number of tool calls. The comparison script writes its normal architecture report only after the run returns, so this partial attempt has no course trace or pass/fail score.",
+  "temporary_worktree_cleaned": true
+}

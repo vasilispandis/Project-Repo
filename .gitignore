@@ -1,0 +1,17 @@
+.venv/
+.venv-w6-7/
+.uv-cache/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+*.py[cod]
+data/*.sqlite3
+data/.vector_index.json
+artifacts/*.tmp
+.env
+.ollama-models/
+
+
+# Local run databases and supplied reference solution
+artifacts/*.sqlite
+labs/week11/solution/guards.py

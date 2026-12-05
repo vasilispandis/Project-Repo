@@ -1,0 +1,229 @@
+{
+  "rows": [
+    {
+      "fault": "timeout",
+      "hardened": false,
+      "search_tries": 1,
+      "search_outcome": "escalated",
+      "fees_tries": 1,
+      "fees_outcome": "escalated",
+      "fault_spec": "search:timeout@1.0,fees:timeout@1.0",
+      "fired": [
+        "search:timeout#0",
+        "fees:timeout#0"
+      ],
+      "search_attempts": [
+        {
+          "n": 1,
+          "error": "primary:ToolTimeout: search timed out",
+          "slept": 0.0
+        }
+      ],
+      "fees_attempts": [
+        {
+          "n": 1,
+          "error": "primary:ToolTimeout: fees timed out",
+          "slept": 0.0
+        }
+      ],
+      "verdict": "failed"
+    },
+    {
+      "fault": "rate_limit",
+      "hardened": false,
+      "search_tries": 1,
+      "search_outcome": "escalated",
+      "fees_tries": 1,
+      "fees_outcome": "escalated",
+      "fault_spec": "search:rate_limit@1.0,fees:rate_limit@1.0",
+      "fired": [
+        "search:rate_limit#0",
+        "fees:rate_limit#0"
+      ],
+      "search_attempts": [
+        {
+          "n": 1,
+          "error": "primary:RateLimited: search rate limited",
+          "slept": 0.0
+        }
+      ],
+      "fees_attempts": [
+        {
+          "n": 1,
+          "error": "primary:RateLimited: fees rate limited",
+          "slept": 0.0
+        }
+      ],
+      "verdict": "failed"
+    },
+    {
+      "fault": "server_error",
+      "hardened": false,
+      "search_tries": 1,
+      "search_outcome": "escalated",
+      "fees_tries": 1,
+      "fees_outcome": "escalated",
+      "fault_spec": "search:server_error@1.0,fees:server_error@1.0",
+      "fired": [
+        "search:server_error#0",
+        "fees:server_error#0"
+      ],
+      "search_attempts": [
+        {
+          "n": 1,
+          "error": "primary:ServerError: search returned 500",
+          "slept": 0.0
+        }
+      ],
+      "fees_attempts": [
+        {
+          "n": 1,
+          "error": "primary:ServerError: fees returned 500",
+          "slept": 0.0
+        }
+      ],
+      "verdict": "failed"
+    },
+    {
+      "fault": "malformed",
+      "hardened": false,
+      "search_tries": 1,
+      "search_outcome": "ok",
+      "fees_tries": 1,
+      "fees_outcome": "ok",
+      "fault_spec": "search:malformed@1.0,fees:malformed@1.0",
+      "fired": [
+        "search:malformed#0",
+        "fees:malformed#0"
+      ],
+      "search_attempts": [
+        {
+          "n": 1,
+          "error": null,
+          "slept": 0.0
+        }
+      ],
+      "fees_attempts": [
+        {
+          "n": 1,
+          "error": null,
+          "slept": 0.0
+        }
+      ],
+      "verdict": "degraded"
+    },
+    {
+      "fault": "empty",
+      "hardened": false,
+      "search_tries": 1,
+      "search_outcome": "ok",
+      "fees_tries": 1,
+      "fees_outcome": "ok",
+      "fault_spec": "search:empty@1.0,fees:empty@1.0",
+      "fired": [
+        "search:empty#0",
+        "fees:empty#0"
+      ],
+      "search_attempts": [
+        {
+          "n": 1,
+          "error": null,
+          "slept": 0.0
+        }
+      ],
+      "fees_attempts": [
+        {
+          "n": 1,
+          "error": null,
+          "slept": 0.0
+        }
+      ],
+      "verdict": "failed"
+    },
+    {
+      "fault": "slow",
+      "hardened": false,
+      "search_tries": 1,
+      "search_outcome": "ok",
+      "fees_tries": 1,
+      "fees_outcome": "ok",
+      "fault_spec": "search:slow@1.0,fees:slow@1.0",
+      "fired": [
+        "search:slow#0",
+        "fees:slow#0"
+      ],
+      "search_attempts": [
+        {
+          "n": 1,
+          "error": null,
+          "slept": 0.0
+        }
+      ],
+      "fees_attempts": [
+        {
+          "n": 1,
+          "error": null,
+          "slept": 0.0
+        }
+      ],
+      "verdict": "correct"
+    },
+    {
+      "fault": "drift",
+      "hardened": false,
+      "search_tries": 1,
+      "search_outcome": "ok",
+      "fees_tries": 1,
+      "fees_outcome": "ok",
+      "fault_spec": "search:drift@1.0,fees:drift@1.0",
+      "fired": [
+        "search:drift#0",
+        "fees:drift#0"
+      ],
+      "search_attempts": [
+        {
+          "n": 1,
+          "error": null,
+          "slept": 0.0
+        }
+      ],
+      "fees_attempts": [
+        {
+          "n": 1,
+          "error": null,
+          "slept": 0.0
+        }
+      ],
+      "verdict": "degraded"
+    },
+    {
+      "fault": "flaky",
+      "hardened": false,
+      "search_tries": 1,
+      "search_outcome": "escalated",
+      "fees_tries": 1,
+      "fees_outcome": "escalated",
+      "fault_spec": "search:flaky@1.0,fees:flaky@1.0",
+      "fired": [
+        "search:flaky#0",
+        "fees:flaky#0"
+      ],
+      "search_attempts": [
+        {
+          "n": 1,
+          "error": "primary:ServerError: search returned 500 (flaky, first call)",
+          "slept": 0.0
+        }
+      ],
+      "fees_attempts": [
+        {
+          "n": 1,
+          "error": "primary:ServerError: fees returned 500 (flaky, first call)",
+          "slept": 0.0
+        }
+      ],
+      "verdict": "failed"
+    }
+  ],
+  "source": "local deterministic FaultPlan"
+}

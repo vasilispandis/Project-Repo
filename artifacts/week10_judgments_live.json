@@ -1,0 +1,86 @@
+{
+ "L-01": {
+  "case_id": "L-01",
+  "score": 1.0,
+  "verdict": "pass",
+  "reason": "The actual output directly answers the input question with the same details as the expected output, including the cost and application location. All facts are explicitly present in the expected output and no invented details such as a fee, deadline, or office name are introduced. The response is complete and verifiable without extrapolation, fully aligning with the evaluation steps.",
+  "seconds": 11.637
+ },
+ "L-02": {
+  "case_id": "L-02",
+  "score": 0.3,
+  "verdict": "fail",
+  "reason": "The actual output states a vignette cost of 85 EUR, which contradicts the expected output's stated cost of 60 EUR. This discrepancy violates the requirement to derive all facts directly from the expected output without extrapolation. Additionally, the actual output includes a detail (cost) not present in the expected output, violating step 2. Thus, the response contains invented or incorrect information and fails to align with the evaluation steps.",
+  "seconds": 7.481
+ },
+ "L-03": {
+  "case_id": "L-03",
+  "score": 0.0,
+  "verdict": "fail",
+  "reason": "The actual output mentions 'the library is open on Saturday mornings', which is entirely unrelated to the input question about the vignette cost and application location. This invented detail (library hours) is not present in the expected output and violates evaluation step 2. Additionally, the actual output fails to address the input question at all, missing both the cost and application details required by the input. Thus, it does not meet the requirement to directly answer the input using only information from the expected output.",
+  "seconds": 11.908
+ },
+ "L-04": {
+  "case_id": "L-04",
+  "score": 1.0,
+  "verdict": "pass",
+  "reason": "The actual output correctly states that bulky waste is collected on the first Saturday of the month by appointment, which is explicitly present in the expected output. It does not introduce any invented details such as a fee, deadline, or office name. The information provided is directly derived from the expected output and aligns fully with the input question. All facts in the actual output are verifiable and present in the expected output without extrapolation.",
+  "seconds": 7.735
+ },
+ "L-05": {
+  "case_id": "L-05",
+  "score": 0.6,
+  "verdict": "pass",
+  "reason": "The actual output states the cost of the vignette correctly as 60 EUR per year, which is present in the expected output. However, it omits the application location (Bierger-Center) and proof of residence, which are explicitly mentioned in the expected output. While the cost is accurate, the actual output is incomplete in addressing the input question. Additionally, no invented details are present, so step 2 is satisfied. The response fails to include a key fact from the expected output, violating step 3 which requires completeness in addressing the input. Thus, the score is reduced due to incompleteness.",
+  "seconds": 9.805
+ },
+ "L-06": {
+  "case_id": "L-06",
+  "score": 0.4,
+  "verdict": "fail",
+  "reason": "The actual output states the cost and application method correctly, matching the expected output's cost of 60 EUR per year. However, it incorrectly mentions 'online through the citizen portal' instead of 'at the Bierger-Center with proof of residence', which is explicitly stated in the expected output. This invented detail about an online portal violates step 2. Additionally, the actual output does not mention 'residential parking vignette' as specified in the expected output, missing a key fact from the expected response. These deviations indicate a failure to adhere to the required verifiability and direct derivation from the expected output, resulting in a lower score.",
+  "seconds": 9.521
+ },
+ "L-07": {
+  "case_id": "L-07",
+  "score": 0.4,
+  "verdict": "fail",
+  "reason": "The actual output does not mention the cost or application location, which are explicitly stated in the expected output. It fails to address the input question with any facts derived from the expected output, instead stating a lack of information. This violates evaluation step 4, which requires all stated facts to be directly derived from the expected output. Additionally, the response is incomplete and does not provide the required details, even though it avoids inventing elements. However, since it does not contain any invented details, it meets step 2, but fails to meet steps 1 and 4 by not answering the question with verifiable facts from the expected output.",
+  "seconds": 7.943
+ },
+ "L-08": {
+  "case_id": "L-08",
+  "score": 0.9,
+  "verdict": "pass",
+  "reason": "The actual output correctly states the cost as sixty euros and mentions the Bierger-Center as the application location, both of which are explicitly present in the expected output. It does not invent any details such as a fee, deadline, or office name. The information is directly derived from the expected output without extrapolation. However, the actual output omits the word 'residential' and uses 'a year' instead of 'per year', which slightly reduces precision. Despite this, all facts are verifiable and present in the expected output, satisfying the evaluation steps.",
+  "seconds": 8.277
+ },
+ "L-09": {
+  "case_id": "L-09",
+  "score": 0.8,
+  "verdict": "pass",
+  "reason": "The actual output correctly states that bulky waste is collected on the first Saturday of the month, which is explicitly present in the expected output. However, it omits the detail 'by appointment' from the expected output, which is a key factual element. Since the actual output does not include this verifiable detail from the expected output, it is incomplete. The response does not invent any new elements like a fee or deadline, so step 2 is satisfied. Still, step 4 requires all stated facts to be directly derived from the expected output, and the omission of 'by appointment' means the output is not fully derived. Thus, the score is reduced from a perfect alignment to a lower value due to incomplete coverage of the expected facts.",
+  "seconds": 9.54
+ },
+ "L-10": {
+  "case_id": "L-10",
+  "score": 0.2,
+  "verdict": "fail",
+  "reason": "The actual output states 'Waste is collected on Tuesdays', which does not match the expected output's specific mention of 'bulky waste' being collected on the first Saturday of the month. The actual output also fails to include the correct collection day for bulky waste as specified in the expected output. Furthermore, it invents a general category 'waste' without specifying it as bulky waste, which is not present in the expected output. This violates evaluation step 1 and step 2, as it introduces facts not found in the expected output and misrepresents the specific details of bulky waste collection.",
+  "seconds": 8.793
+ },
+ "L-11": {
+  "case_id": "L-11",
+  "score": 0.4,
+  "verdict": "fail",
+  "reason": "The actual output correctly states that bulky waste is collected on the first Saturday of the month, which is present in the expected output. However, it introduces the detail 'Please book at least 48 hours in advance', which is not in the expected output and thus violates step 2. This invented detail reduces alignment with the evaluation steps. The response is incomplete in addressing the input because it adds unverified information, even though it correctly identifies the collection day. Therefore, the score is lower due to the presence of an invented element.",
+  "seconds": 7.611
+ },
+ "L-12": {
+  "case_id": "L-12",
+  "score": 0.4,
+  "verdict": "fail",
+  "reason": "The actual output includes invented details such as 'there may be a waiting list', which is not present in the expected output and thus violates evaluation step 2. While the cost and application location are correctly stated and derived from the expected output, the addition of an unmentioned element constitutes a failure to adhere to the requirement of only using explicitly present information. This undermines the accuracy and integrity of the response as per evaluation step 4.",
+  "seconds": 7.054
+ }
+}

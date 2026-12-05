@@ -1,0 +1,25 @@
+{
+  "source": "local two-server MCP run",
+  "date": "2026-12-02",
+  "sdk_version": "mcp==2.0.0rc1",
+  "protocol_revision": "2026-07-28",
+  "model_used": false,
+  "servers": [8000, 8001],
+  "tool_catalog": [
+    "case_subject",
+    "forget",
+    "open_case",
+    "recall",
+    "remember"
+  ],
+  "case_handle": "case-97372a6b1055",
+  "fact_handle": "fact-tZt90Cd7eVLgf0EeiytMkKij",
+  "synthetic_subject": "A. Muller",
+  "remembered_fact": "prefers email contact",
+  "cross_instance_result": "The case handle resolved on port 8001 and recall returned the remembered fact.",
+  "store_artifact": "artifacts/memory_store.json",
+  "limits": [
+    "The two-server result proves shared file-backed state, not by itself that the MCP transport is stateless.",
+    "The record is synthetic course data, not a real resident record."
+  ]
+}

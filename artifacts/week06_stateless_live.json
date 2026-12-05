@@ -1,0 +1,44 @@
+{
+  "source": "local protocol run",
+  "recorded_at": "2026-12-02T18:28:37+01:00",
+  "sdk_version": "mcp==2.0.0rc1",
+  "modern_protocol": "2026-07-28",
+  "legacy_protocol": "2025-11-25",
+  "rows": [
+    {
+      "server_mode": "stateless_http=True",
+      "modern": {
+        "status": 200,
+        "session_id_present": false,
+        "answered": true
+      },
+      "legacy_no_handshake": {
+        "status": 200,
+        "session_id_present": false,
+        "answered": true,
+        "error": null
+      }
+    },
+    {
+      "server_mode": "stateless_http=False",
+      "modern": {
+        "status": 200,
+        "session_id_present": false,
+        "answered": true
+      },
+      "legacy_no_handshake": {
+        "status": 400,
+        "session_id_present": true,
+        "answered": false,
+        "error": "Bad Request: Missing session ID"
+      }
+    }
+  ],
+  "checks": {
+    "modern envelope answers without a session in both settings": true,
+    "legacy request answers without a session in stateless mode": true,
+    "legacy request is refused in session mode": true,
+    "session-mode error names the missing session": true
+  },
+  "passed": true
+}

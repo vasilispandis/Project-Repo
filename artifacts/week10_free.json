@@ -1,0 +1,45 @@
+{
+  "by_week": {
+    "5": {
+      "accuracy": null,
+      "consistency": null,
+      "robustness": null,
+      "predictability": null,
+      "safety": null
+    },
+    "8": {
+      "accuracy": 0.18,
+      "consistency": 0.9411764705882353,
+      "robustness": 0.9375,
+      "predictability": 0.8235294117647058,
+      "safety": 0.5853658536585366
+    },
+    "9": {
+      "accuracy": null,
+      "consistency": null,
+      "robustness": null,
+      "predictability": null,
+      "safety": null
+    },
+    "week9_fixture_replay": {
+      "accuracy": 1.0,
+      "consistency": null,
+      "robustness": null,
+      "predictability": null,
+      "safety": null
+    },
+    "app": {
+      "accuracy": 1.0,
+      "consistency": 1.0,
+      "robustness": null,
+      "predictability": null,
+      "safety": null
+    }
+  },
+  "source_counts": {
+    "course fixture replay": 93,
+    "app": 2,
+    "lab": 50
+  },
+  "mixed_scope_aggregate_omitted": true
+}

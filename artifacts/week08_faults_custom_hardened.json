@@ -1,0 +1,32 @@
+{
+  "rows": [
+    {
+      "fault": "fees:drift@1.0",
+      "hardened": true,
+      "search_tries": 1,
+      "search_outcome": "ok",
+      "fees_tries": 1,
+      "fees_outcome": "degraded",
+      "fault_spec": "fees:drift@1.0",
+      "fired": [
+        "fees:drift#0"
+      ],
+      "search_attempts": [
+        {
+          "n": 1,
+          "error": null,
+          "slept": 0.0
+        }
+      ],
+      "fees_attempts": [
+        {
+          "n": 1,
+          "error": "primary:ContractDrift: fee_eur must be a finite non-negative number",
+          "slept": 0.0
+        }
+      ],
+      "verdict": "degraded"
+    }
+  ],
+  "source": "local deterministic FaultPlan"
+}

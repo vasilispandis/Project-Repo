@@ -1,0 +1,13 @@
+{
+  "source": "local one-off probe",
+  "model": "qwen3-vl:4b",
+  "recorded_at": "2026-12-02T19:50:44.850625+00:00",
+  "document": "INV-001",
+  "think": false,
+  "done_reason": "stop",
+  "elapsed_seconds": 28.96,
+  "prompt_tokens": 2185,
+  "output_tokens": 153,
+  "content": "{\"invoice_number\": \"INV-001-LU\", \"purchase_order\": \"PO-2026-0431\", \"currency\": \"EUR\"}",
+  "thinking": "<think>\nGot it, let's look at the invoice. First, find the invoice number. The invoice number is listed as \"INV-001-LU\". Then the purchase order is \"PO-2026-0431\". Now, the currency. The invoice has \"TOTAL DUE, EUR\" so the currency is EUR. Let me check each field again. Invoice number: yes, INV-001-LU. Purchase order: PO-2026-0431. Currency: EUR. All present."
+}

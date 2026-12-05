@@ -1,0 +1,14 @@
+{
+  "facts": [
+    {
+      "subject": "A. Muller",
+      "kind": "preference",
+      "text": "prefers email contact",
+      "handle": "fact-tZt90Cd7eVLgf0EeiytMkKij",
+      "written_at": "2026-12-02T17:24:43+00:00"
+    }
+  ],
+  "cases": {
+    "case-97372a6b1055": "A. Muller"
+  }
+}

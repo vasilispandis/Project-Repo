@@ -1,0 +1,22 @@
+{
+  "trace_rows": 145,
+  "counts_by_source": {
+    "course fixture replay": 93,
+    "app": 2,
+    "lab": 50
+  },
+  "counts_by_week_and_source": {
+    "week-9 / course fixture replay": 5,
+    "week-12 / app": 2,
+    "week-2 / course fixture replay": 30,
+    "week-3 / course fixture replay": 48,
+    "week-8 / lab": 50,
+    "week-4 / course fixture replay": 10
+  },
+  "classification_notes": [
+    "Week 2, 3, 4, and 9 rows are course fixture replays; replay latency is not this machine's model latency.",
+    "Week 8 rows are deterministic local fault simulations, not model calls.",
+    "APP-prefixed Week 12 rows are live local application calls; their original model was llama3.2:3b.",
+    "The JSONL history is append-only. Pre-tagging rows are classified here without rewriting them."
+  ]
+}

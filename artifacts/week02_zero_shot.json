@@ -1,0 +1,16 @@
+{
+  "variant": "zero-shot",
+  "prompt_version": "week02-zero-shot-v1",
+  "hits": {
+    "category": 9,
+    "urgency": 10,
+    "due_date": 10,
+    "quote": 10
+  },
+  "total": 10,
+  "invalid": 0,
+  "source": "local model run",
+  "model": "qwen3:4b-instruct",
+  "temperature": 0.0,
+  "recorded_at": "2026-12-02T18:35:08+01:00"
+}

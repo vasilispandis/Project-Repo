@@ -1,0 +1,338 @@
+{
+  "rows": [
+    {
+      "fault": "timeout",
+      "hardened": true,
+      "search_tries": 4,
+      "search_outcome": "fallback",
+      "fees_tries": 3,
+      "fees_outcome": "degraded",
+      "fault_spec": "search:timeout@1.0,fees:timeout@1.0",
+      "fired": [
+        "search:timeout#0",
+        "search:timeout#1",
+        "search:timeout#2",
+        "fees:timeout#0",
+        "fees:timeout#1",
+        "fees:timeout#2"
+      ],
+      "search_attempts": [
+        {
+          "n": 1,
+          "error": "primary:ToolTimeout: search timed out",
+          "slept": 0.007566052314521754
+        },
+        {
+          "n": 2,
+          "error": "primary:ToolTimeout: search timed out",
+          "slept": 0.031917867539531866
+        },
+        {
+          "n": 3,
+          "error": "primary:ToolTimeout: search timed out",
+          "slept": 0.0
+        },
+        {
+          "n": 1,
+          "error": null,
+          "slept": 0.0
+        }
+      ],
+      "fees_attempts": [
+        {
+          "n": 1,
+          "error": "primary:ToolTimeout: fees timed out",
+          "slept": 0.0026896371007836084
+        },
+        {
+          "n": 2,
+          "error": "primary:ToolTimeout: fees timed out",
+          "slept": 0.031228742558140146
+        },
+        {
+          "n": 3,
+          "error": "primary:ToolTimeout: fees timed out",
+          "slept": 0.0
+        }
+      ],
+      "verdict": "degraded"
+    },
+    {
+      "fault": "rate_limit",
+      "hardened": true,
+      "search_tries": 4,
+      "search_outcome": "fallback",
+      "fees_tries": 3,
+      "fees_outcome": "degraded",
+      "fault_spec": "search:rate_limit@1.0,fees:rate_limit@1.0",
+      "fired": [
+        "search:rate_limit#0",
+        "search:rate_limit#1",
+        "search:rate_limit#2",
+        "fees:rate_limit#0",
+        "fees:rate_limit#1",
+        "fees:rate_limit#2"
+      ],
+      "search_attempts": [
+        {
+          "n": 1,
+          "error": "primary:RateLimited: search rate limited",
+          "slept": 0.009706383414605826
+        },
+        {
+          "n": 2,
+          "error": "primary:RateLimited: search rate limited",
+          "slept": 0.0021031932212286185
+        },
+        {
+          "n": 3,
+          "error": "primary:RateLimited: search rate limited",
+          "slept": 0.0
+        },
+        {
+          "n": 1,
+          "error": null,
+          "slept": 0.0
+        }
+      ],
+      "fees_attempts": [
+        {
+          "n": 1,
+          "error": "primary:RateLimited: fees rate limited",
+          "slept": 0.0017773850570593774
+        },
+        {
+          "n": 2,
+          "error": "primary:RateLimited: fees rate limited",
+          "slept": 0.008301202447365976
+        },
+        {
+          "n": 3,
+          "error": "primary:RateLimited: fees rate limited",
+          "slept": 0.0
+        }
+      ],
+      "verdict": "degraded"
+    },
+    {
+      "fault": "server_error",
+      "hardened": true,
+      "search_tries": 4,
+      "search_outcome": "fallback",
+      "fees_tries": 3,
+      "fees_outcome": "degraded",
+      "fault_spec": "search:server_error@1.0,fees:server_error@1.0",
+      "fired": [
+        "search:server_error#0",
+        "search:server_error#1",
+        "search:server_error#2",
+        "fees:server_error#0",
+        "fees:server_error#1",
+        "fees:server_error#2"
+      ],
+      "search_attempts": [
+        {
+          "n": 1,
+          "error": "primary:ServerError: search returned 500",
+          "slept": 0.001189626752912878
+        },
+        {
+          "n": 2,
+          "error": "primary:ServerError: search returned 500",
+          "slept": 0.032489927349022056
+        },
+        {
+          "n": 3,
+          "error": "primary:ServerError: search returned 500",
+          "slept": 0.0
+        },
+        {
+          "n": 1,
+          "error": null,
+          "slept": 0.0
+        }
+      ],
+      "fees_attempts": [
+        {
+          "n": 1,
+          "error": "primary:ServerError: fees returned 500",
+          "slept": 0.005671716228932722
+        },
+        {
+          "n": 2,
+          "error": "primary:ServerError: fees returned 500",
+          "slept": 0.023539430472441874
+        },
+        {
+          "n": 3,
+          "error": "primary:ServerError: fees returned 500",
+          "slept": 0.0
+        }
+      ],
+      "verdict": "degraded"
+    },
+    {
+      "fault": "malformed",
+      "hardened": true,
+      "search_tries": 2,
+      "search_outcome": "fallback",
+      "fees_tries": 1,
+      "fees_outcome": "degraded",
+      "fault_spec": "search:malformed@1.0,fees:malformed@1.0",
+      "fired": [
+        "search:malformed#0",
+        "fees:malformed#0"
+      ],
+      "search_attempts": [
+        {
+          "n": 1,
+          "error": "primary:ContractDrift: search must return a non-empty list of passages",
+          "slept": 0.0
+        },
+        {
+          "n": 1,
+          "error": null,
+          "slept": 0.0
+        }
+      ],
+      "fees_attempts": [
+        {
+          "n": 1,
+          "error": "primary:ContractDrift: fee response must be an object",
+          "slept": 0.0
+        }
+      ],
+      "verdict": "degraded"
+    },
+    {
+      "fault": "empty",
+      "hardened": true,
+      "search_tries": 2,
+      "search_outcome": "fallback",
+      "fees_tries": 1,
+      "fees_outcome": "degraded",
+      "fault_spec": "search:empty@1.0,fees:empty@1.0",
+      "fired": [
+        "search:empty#0",
+        "fees:empty#0"
+      ],
+      "search_attempts": [
+        {
+          "n": 1,
+          "error": "primary:ContractDrift: search must return a non-empty list of passages",
+          "slept": 0.0
+        },
+        {
+          "n": 1,
+          "error": null,
+          "slept": 0.0
+        }
+      ],
+      "fees_attempts": [
+        {
+          "n": 1,
+          "error": "primary:ContractDrift: fee_eur must be a finite non-negative number",
+          "slept": 0.0
+        }
+      ],
+      "verdict": "degraded"
+    },
+    {
+      "fault": "slow",
+      "hardened": true,
+      "search_tries": 1,
+      "search_outcome": "ok",
+      "fees_tries": 1,
+      "fees_outcome": "ok",
+      "fault_spec": "search:slow@1.0,fees:slow@1.0",
+      "fired": [
+        "search:slow#0",
+        "fees:slow#0"
+      ],
+      "search_attempts": [
+        {
+          "n": 1,
+          "error": null,
+          "slept": 0.0
+        }
+      ],
+      "fees_attempts": [
+        {
+          "n": 1,
+          "error": null,
+          "slept": 0.0
+        }
+      ],
+      "verdict": "correct"
+    },
+    {
+      "fault": "drift",
+      "hardened": true,
+      "search_tries": 1,
+      "search_outcome": "ok",
+      "fees_tries": 1,
+      "fees_outcome": "degraded",
+      "fault_spec": "search:drift@1.0,fees:drift@1.0",
+      "fired": [
+        "search:drift#0",
+        "fees:drift#0"
+      ],
+      "search_attempts": [
+        {
+          "n": 1,
+          "error": null,
+          "slept": 0.0
+        }
+      ],
+      "fees_attempts": [
+        {
+          "n": 1,
+          "error": "primary:ContractDrift: fee_eur must be a finite non-negative number",
+          "slept": 0.0
+        }
+      ],
+      "verdict": "degraded"
+    },
+    {
+      "fault": "flaky",
+      "hardened": true,
+      "search_tries": 2,
+      "search_outcome": "ok",
+      "fees_tries": 2,
+      "fees_outcome": "ok",
+      "fault_spec": "search:flaky@1.0,fees:flaky@1.0",
+      "fired": [
+        "search:flaky#0",
+        "search:flaky#1",
+        "fees:flaky#0",
+        "fees:flaky#1"
+      ],
+      "search_attempts": [
+        {
+          "n": 1,
+          "error": "primary:ServerError: search returned 500 (flaky, first call)",
+          "slept": 4.6348185366134054e-05
+        },
+        {
+          "n": 2,
+          "error": null,
+          "slept": 0.0
+        }
+      ],
+      "fees_attempts": [
+        {
+          "n": 1,
+          "error": "primary:ServerError: fees returned 500 (flaky, first call)",
+          "slept": 0.0045408674544901145
+        },
+        {
+          "n": 2,
+          "error": null,
+          "slept": 0.0
+        }
+      ],
+      "verdict": "correct"
+    }
+  ],
+  "source": "local deterministic FaultPlan"
+}

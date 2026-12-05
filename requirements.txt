@@ -1,0 +1,2 @@
+# The starter app uses only Python's standard library.
+# Ollama runs locally and is called over http://127.0.0.1:11434.

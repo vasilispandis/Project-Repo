@@ -1,0 +1,50 @@
+{
+  "source": "local model run",
+  "wall_clock_is_live_measurement": true,
+  "recorded_at": "2026-12-02T18:40:54+01:00",
+  "model": "qwen3:4b-instruct",
+  "router_hits": 19,
+  "total": 24,
+  "unambiguous": [
+    16,
+    20
+  ],
+  "per_route": {
+    "request": [
+      5,
+      7
+    ],
+    "info": [
+      5,
+      5
+    ],
+    "status": [
+      4,
+      4
+    ],
+    "complaint": [
+      4,
+      4
+    ],
+    "other": [
+      1,
+      4
+    ]
+  },
+  "confusion": {
+    "request->complaint": 2,
+    "other->info": 2,
+    "other->complaint": 1
+  },
+  "policy_fired": {
+    "below_threshold": 1
+  },
+  "evidence_ok": 24,
+  "monolith_tokens": 9234,
+  "router_tokens": 13202,
+  "monolith_seconds": 48.242,
+  "router_seconds": 125.631,
+  "routing_call_tokens": 8688,
+  "goldset_source": "own",
+  "goldset_cases": 64
+}

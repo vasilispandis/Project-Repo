@@ -1,0 +1,16 @@
+{
+  "variant": "role",
+  "baseline_hits": {
+    "category": 9,
+    "urgency": 10,
+    "due_date": 7,
+    "quote": 10
+  },
+  "variant_hits": {
+    "category": 9,
+    "urgency": 10,
+    "due_date": 7,
+    "quote": 10
+  },
+  "source": "course fixture replay"
+}
