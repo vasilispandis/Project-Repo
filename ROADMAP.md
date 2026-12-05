@@ -19,7 +19,7 @@ These are shared project files and coding assistance; they do not prove which hu
 
 ## Evidence still needed
 
-1. **Run the integrated app end to end.** Reproduce one ordinary request and one synthetic invoice. Review the route, source IDs, citation guard, numeric invoice triage, trace, and human approval boundary together.
+1. **Complete the app walkthrough.** On 2026-12-05, one synthetic text request and supplied fictional INV-001 passed through the local web form; see their traces in `artifacts/traces.jsonl`. Both were non-staging runs. The invoice extraction was flagged for human review, with no proposal staged. The team still needs to walk through proposal staging, the separate approval click, and case lookup; review the extra retrieved section in the text run and duplicate cited-source entry, then repeat a run together.
 2. **Finish local evidence for Weeks 1–7.** Weeks 2–4 now have local model runs. Week 4's prompt defenses failed 0/8; retain an independent code and human gate for consequential actions. Week 5 has no completed local architecture comparison. Week 6's live two-server and protocol runs are present, but the memory-off/on token and turn comparison, handle authorization, and expiry policy remain open. Week 7's live retrieval result and gold-note correction are present; the Q05 chunk-size question has not been swept.
 3. **Complete Week 9's remaining evidence.** The supplied invoice images have a live clean extraction and the INV-005 model decision has been run locally. The full degradation sweep is still fixture replay. The team must review the images and photograph one invoice of its own; do not use a rendered or invented image as the photographed example.
 4. **Review the security material.** The two extra Week 12 payloads were drafted with AI assistance; the team must review or replace them. Walk through each accepted residual and its regression test.
@@ -36,6 +36,12 @@ Choose owners together rather than treating this suggestion as an assignment:
 - Review each other's measurements, findings, and red-team cases. Both people should be able to explain the final system.
 
 Codex is an AI coding assistant, not a human teammate. Keep the AI-use disclosure in the project and describe your own work separately in your individual reports.
+
+## Moodle final submission
+
+Moodle's **Project submission** page says the group must upload the project report and one individual report per member, and enter the URL of the commit being marked as online text. The deadline shown is Friday, 11 December 2026 at 23:59; the assignment currently shows no submission. The repository URL registration is already submitted. Use the final commit URL after the last project changes are pushed.
+
+The Week 12 checklist also requires the one-page red-team report. Include it in the group report or attach it as an additional file, and make sure both teammates review the two AI-drafted payloads and their findings first.
 
 ## Local repository state
 
