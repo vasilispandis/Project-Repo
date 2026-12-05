@@ -1,4 +1,6 @@
-# CommuneDesk
+# CommuneDesk (Project-Repo)
+
+Project Repository for group 15.
 
 CommuneDesk is a local-first prototype for a fictional town-hall service desk. A staff member can submit a resident message or invoice image, retrieve relevant handbook sections, check extracted invoice arithmetic, and stage a case for human approval.
 
