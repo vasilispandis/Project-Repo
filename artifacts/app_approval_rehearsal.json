@@ -1,0 +1,24 @@
+{
+  "source": "automated rehearsal against the CommuneDesk HTTP routes with local Ollama and a disposable SQLite database",
+  "request": "How do I register a new address?",
+  "request_trace_id": "dabdbd18-6c4c-48eb-8d47-9a841be89042",
+  "blocked_trace_id": "987b8878-8ae9-4684-b1ca-c070a6792afd",
+  "http_status": {
+    "stage": 200,
+    "lookup_with_pending_handle": 404,
+    "approve": 200,
+    "lookup": 200,
+    "repeat_approval": 200,
+    "empty_input": 200
+  },
+  "before_approval": {
+    "proposals": 1,
+    "cases": 0
+  },
+  "after_repeat_approval": {
+    "proposals": 1,
+    "cases": 1
+  },
+  "repeat_returned_same_case": true,
+  "empty_input_left_counts_unchanged": true
+}

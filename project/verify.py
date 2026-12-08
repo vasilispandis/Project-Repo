@@ -13,6 +13,7 @@ a pre-commit hook if you like that sort of thing.
 
 from __future__ import annotations
 
+import argparse
 import json
 import sys
 from pathlib import Path
@@ -104,11 +105,16 @@ def _check_findings(path: Path) -> list[str]:
     return []
 
 
-def main(root: Path | None = None) -> int:
+def main(root: Path | None = None, *, require_all: bool = False) -> int:
     base = root or repo_root()
     print(f"Verifying artifacts under {base}\n")
 
-    problems: list[str] = []
+    problems = []
+    if require_all:
+        for path in (TRACES_PATH, GOLDSET_PATH, GUARD_LOG_PATH, FINDINGS_PATH):
+            if not (base / path).is_file():
+                _report(BAD, str(path), "required artifact missing")
+                problems.append(f"required artifact missing: {path}")
     problems += _check_jsonl(base / TRACES_PATH, Trace, "traces.jsonl")
     problems += _check_json(base / GOLDSET_PATH, GoldSet, "goldset.json")
     problems += _check_jsonl(base / GUARD_LOG_PATH, GuardEvent,
@@ -128,4 +134,6 @@ def main(root: Path | None = None) -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    parser = argparse.ArgumentParser(description="Verify the project evidence contracts.")
+    parser.add_argument("--require-all", action="store_true", help="Fail if an evidence file is missing.")
+    raise SystemExit(main(require_all=parser.parse_args().require_all))
