@@ -1,38 +1,69 @@
-"""Offline retrieval evaluation against the editable gold set."""
+"""Evaluate handbook retrieval on gold cases with a labeled source ID."""
 from __future__ import annotations
 
-from datetime import date
+import argparse
+from datetime import datetime
+import json
 from pathlib import Path
 
-from .config import ARTIFACTS_DIR
+from .config import ARTIFACTS_DIR, EMBED_MODEL
 from .retrieval import search
 from project.contracts import GoldSet
 
 
-def main() -> None:
-    gold_path = ARTIFACTS_DIR / "goldset.json"
-    gold = GoldSet.model_validate_json(gold_path.read_text(encoding="utf-8"))
-    cases = gold.cases
-    reciprocal_ranks = []
-    hits = 0
-    modes = set()
-    print(f"Gold set: {len(cases)} cases | date: {date.today().isoformat()} | model calls for judging: 0")
-    for case in cases:
-        results, mode = search(case.question, top_k=3)
-        modes.add(mode)
+def evaluate_retrieval(gold: GoldSet, *, keyword_only: bool = True) -> dict:
+    rows = []
+    for case in gold.cases:
         expected = case.expected if isinstance(case.expected, dict) else {}
         expected_source = expected.get("source_id")
-        ranks = [index for index, result in enumerate(results, start=1)
-                 if result["id"] == expected_source]
-        rank = ranks[0] if ranks else None
-        hits += rank is not None
-        reciprocal_ranks.append(1 / rank if rank else 0.0)
-        print(f"{case.case_id}: expected={expected_source} rank={rank}")
-    count = len(cases) or 1
-    print(f"Recall@3: {hits}/{len(cases)} ({hits / count:.3f})")
-    print(f"MRR@3: {sum(reciprocal_ranks) / count:.3f}")
-    print(f"retrieval_mode(s): {', '.join(sorted(modes)) or 'none'}")
-    print("These are retrieval-only measurements; they do not measure answer quality.")
+        if not isinstance(expected_source, str) or not expected_source.strip():
+            continue
+        results, mode = search(case.question, top_k=3, keyword_only=keyword_only)
+        if not keyword_only and mode != "ollama-embeddings":
+            raise ValueError(f"Embeddings unavailable for {case.case_id} ({mode}).")
+        retrieved = [result["id"] for result in results if result["score"] > 0]
+        rank = retrieved.index(expected_source) + 1 if expected_source in retrieved else None
+        rows.append({"case_id": case.case_id, "expected_source": expected_source,
+                     "retrieved_sources": retrieved, "rank": rank})
+    if not rows:
+        raise ValueError("The gold set has no cases labeled with expected.source_id.")
+    hits = sum(row["rank"] is not None for row in rows)
+    return {
+        "run_date": datetime.now().astimezone().isoformat(timespec="seconds"),
+        "corpus": "data/corpus/*.md",
+        "retrieval_mode": "keyword" if keyword_only else "ollama-embeddings",
+        "embedding_model": None if keyword_only else EMBED_MODEL,
+        "judge_model_calls": 0,
+        "k": 3,
+        "total_gold_cases": len(gold.cases),
+        "retrieval_cases": len(rows),
+        "hits": hits,
+        "recall_at_3": hits / len(rows),
+        "mrr_at_3": sum(1 / row["rank"] for row in rows if row["rank"]) / len(rows),
+        "rows": rows,
+    }
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--embeddings", action="store_true", help="Require local Ollama embeddings.")
+    parser.add_argument("--json", type=Path, help="Write the run conditions and per-case results to a file.")
+    args = parser.parse_args()
+    gold_path = ARTIFACTS_DIR / "goldset.json"
+    gold = GoldSet.model_validate_json(gold_path.read_text(encoding="utf-8"))
+    try:
+        report = evaluate_retrieval(gold, keyword_only=not args.embeddings)
+    except ValueError as exc:
+        parser.exit(1, f"{exc}\n")
+    print(f"{report['retrieval_cases']} labeled retrieval cases out of {report['total_gold_cases']} gold cases")
+    print(f"Run: {report['run_date']} | mode: {report['retrieval_mode']} | judge model calls: 0")
+    for row in report["rows"]:
+        print(f"{row['case_id']}: expected={row['expected_source']} rank={row['rank']}")
+    print(f"Recall@3: {report['hits']}/{report['retrieval_cases']} ({report['recall_at_3']:.3f})")
+    print(f"MRR@3: {report['mrr_at_3']:.3f}")
+    print("Scope: source ranking only. Answer correctness and refusal behavior need separate checks.")
+    if args.json:
+        args.json.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

@@ -119,18 +119,19 @@ def _keyword_score(query: str, text: str) -> float:
                for term in terms if term in words) / math.sqrt(len(words))
 
 
-def search(query: str, top_k: int = 3) -> tuple[list[dict], str]:
+def search(query: str, top_k: int = 3, *, keyword_only: bool = False) -> tuple[list[dict], str]:
     chunks = load_chunks()
     if not chunks:
         return [], "empty-corpus"
-    if _vectors is None and _mode != "keyword-fallback":
-        _load_vectors(chunks)
-    if _vectors is not None:
-        try:
-            query_vector = embed_many([query])[0]
-            ranked = sorted(zip(chunks, _vectors), key=lambda pair: _cosine(query_vector, pair[1]), reverse=True)
-            return [{**row, "score": _cosine(query_vector, vec)} for row, vec in ranked[:top_k]], _mode
-        except (ModelUnavailable, OSError, TypeError, ValueError):
-            pass
+    if not keyword_only:
+        if _vectors is None and _mode != "keyword-fallback":
+            _load_vectors(chunks)
+        if _vectors is not None:
+            try:
+                query_vector = embed_many([query])[0]
+                ranked = sorted(zip(chunks, _vectors), key=lambda pair: _cosine(query_vector, pair[1]), reverse=True)
+                return [{**row, "score": _cosine(query_vector, vec)} for row, vec in ranked[:top_k]], _mode
+            except (ModelUnavailable, OSError, TypeError, ValueError):
+                pass
     ranked = sorted(chunks, key=lambda row: _keyword_score(query, row["title"] + " " + row["text"]), reverse=True)
     return [{**row, "score": _keyword_score(query, row["title"] + " " + row["text"])} for row in ranked[:top_k]], "keyword-fallback"

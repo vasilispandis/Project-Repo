@@ -26,13 +26,20 @@ def _page(*, result: dict | None = None, error: str | None = None, case: dict | 
         status = f'<div class="notice error">{_e(error)}</div>'
     if result:
         if result.get("error"):
-            status += f'<div class="notice error">{_e(result["error"])}</div>'
+            status += (
+                f'<div class="notice error">{_e(result["error"])}</div>'
+                f'<p class="muted">Trace: <code>{_e(result["trace_id"])}</code></p>'
+            )
         else:
+            tokens = result["tokens"]
             status += (
                 '<section class="card"><p class="eyebrow">REQUEST RESULT</p>'
                 f'<p><b>Route:</b> <code>{_e(result.get("route"))}</code> '
                 f'<span class="muted">· {float(result.get("elapsed_seconds", 0)):.2f}s · '
                 f'{_e(result.get("retrieval_mode"))}</span></p>'
+                f'<p class="muted">Chat and vision tokens: {_e(tokens["prompt"])} input · '
+                f'{_e(tokens["completion"])} output. Model API charge: €0 (local Ollama). '
+                'Electricity and hardware costs excluded.</p>'
                 f'<p class="answer">{_e(result.get("answer", "")).replace(chr(10), "<br>")}</p>'
             )
             if result.get("injection_flagged"):
@@ -71,12 +78,14 @@ def _page(*, result: dict | None = None, error: str | None = None, case: dict | 
             status += f'<p class="muted">Trace: <code>{_e(result.get("trace_id"))}</code></p></section>'
     if case:
         source_ids = case.get("source_ids") or []
+        case_id = _e(case.get("case_id"))
         status += (
             '<section class="card"><p class="eyebrow">APPROVED CASE</p>'
-            f'<h2><code>{_e(case.get("case_id"))}</code></h2>'
+            f'<h2><code>{case_id}</code></h2>'
             f'<p>Route: <code>{_e(case.get("route"))}</code> · Status: {_e(case.get("status"))}</p>'
             f'<p>Created: {_e(case.get("created_at"))}</p>'
-            f'<p>Source sections: {_e(", ".join(source_ids) or "none")}</p></section>'
+            f'<p>Source sections: {_e(", ".join(source_ids) or "none")}</p>'
+            f'<p><a href="/case/{case_id}">Open approved case</a></p></section>'
         )
     document = f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">

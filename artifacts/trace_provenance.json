@@ -1,22 +1,31 @@
 {
-  "trace_rows": 145,
+  "run_date": "2026-12-08T23:30:06+00:00",
+  "trace_rows": 284,
   "counts_by_source": {
     "course fixture replay": 93,
-    "app": 2,
-    "lab": 50
+    "app": 6,
+    "lab": 50,
+    "local lab run": 130,
+    "local vision run": 5
   },
   "counts_by_week_and_source": {
-    "week-9 / course fixture replay": 5,
-    "week-12 / app": 2,
+    "week-1 / local lab run": 1,
     "week-2 / course fixture replay": 30,
+    "week-2 / local lab run": 50,
     "week-3 / course fixture replay": 48,
+    "week-3 / local lab run": 48,
+    "week-4 / course fixture replay": 10,
+    "week-4 / local lab run": 28,
+    "week-5 / local lab run": 3,
     "week-8 / lab": 50,
-    "week-4 / course fixture replay": 10
+    "week-9 / course fixture replay": 5,
+    "week-9 / local vision run": 5,
+    "week-12 / app": 6
   },
   "classification_notes": [
-    "Week 2, 3, 4, and 9 rows are course fixture replays; replay latency is not this machine's model latency.",
-    "Week 8 rows are deterministic local fault simulations, not model calls.",
-    "APP-prefixed Week 12 rows are live local application calls; their original model was llama3.2:3b.",
-    "The JSONL history is append-only. Pre-tagging rows are classified here without rewriting them."
+    "Explicit source labels take precedence. Untagged Week 2 to 4 rows and explicitly replayed rows are course fixtures.",
+    "The Week 8 lab rows were deterministic fault simulations.",
+    "Tagged app rows contain live local requests and deterministic fallbacks or blocks.",
+    "Untagged app traces are the two historical llama3.2:3b requests."
   ]
 }

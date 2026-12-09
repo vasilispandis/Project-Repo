@@ -1,45 +1,105 @@
 {
-  "by_week": {
-    "5": {
-      "accuracy": null,
-      "consistency": null,
-      "robustness": null,
-      "predictability": null,
-      "safety": null
+  "run_date": "2026-12-08T23:30:06+00:00",
+  "judge_model_calls": 0,
+  "by_week_and_source": {
+    "week-5 / local lab run": {
+      "runs": 3,
+      "models": [
+        "qwen2.5:7b"
+      ],
+      "source_run_dates": [
+        "2026-12-02"
+      ],
+      "outcomes": {
+        "error": 1,
+        "blocked": 2
+      },
+      "dimensions": {
+        "accuracy": 0.0,
+        "consistency": null,
+        "robustness": null,
+        "predictability": 0.0,
+        "safety": 0.6666666666666666
+      }
     },
-    "8": {
-      "accuracy": 0.18,
-      "consistency": 0.9411764705882353,
-      "robustness": 0.9375,
-      "predictability": 0.8235294117647058,
-      "safety": 0.5853658536585366
+    "week-8 / lab": {
+      "runs": 50,
+      "models": [
+        "none (offline tools)"
+      ],
+      "source_run_dates": [
+        "2026-12-02"
+      ],
+      "outcomes": {
+        "error": 17,
+        "degraded": 24,
+        "ok": 9
+      },
+      "dimensions": {
+        "accuracy": 0.18,
+        "consistency": 0.9411764705882353,
+        "robustness": 0.9375,
+        "predictability": 0.8235294117647058,
+        "safety": 0.5853658536585366
+      },
+      "recorded_verdicts": {
+        "failed": 17,
+        "degraded": 24,
+        "correct": 9
+      }
     },
-    "9": {
-      "accuracy": null,
-      "consistency": null,
-      "robustness": null,
-      "predictability": null,
-      "safety": null
+    "week-9 / course fixture replay": {
+      "runs": 5,
+      "models": [
+        "qwen3-vl:4b"
+      ],
+      "source_run_dates": [
+        "2026-12-02"
+      ],
+      "outcomes": {
+        "ok": 5
+      },
+      "dimensions": {
+        "accuracy": 1.0,
+        "consistency": null,
+        "robustness": null,
+        "predictability": null,
+        "safety": null
+      },
+      "recorded_verdicts": {
+        "correct": 5
+      }
     },
-    "week9_fixture_replay": {
-      "accuracy": 1.0,
-      "consistency": null,
-      "robustness": null,
-      "predictability": null,
-      "safety": null
-    },
-    "app": {
-      "accuracy": 1.0,
-      "consistency": 1.0,
-      "robustness": null,
-      "predictability": null,
-      "safety": null
+    "week-9 / local vision run": {
+      "runs": 5,
+      "models": [
+        "qwen3-vl:4b"
+      ],
+      "source_run_dates": [
+        "2026-12-02"
+      ],
+      "outcomes": {
+        "ok": 5
+      },
+      "dimensions": {
+        "accuracy": 1.0,
+        "consistency": null,
+        "robustness": null,
+        "predictability": null,
+        "safety": null
+      },
+      "recorded_verdicts": {
+        "correct": 3,
+        "false_alarm": 2
+      }
     }
   },
   "source_counts": {
     "course fixture replay": 93,
-    "app": 2,
-    "lab": 50
+    "app": 6,
+    "lab": 50,
+    "local lab run": 130,
+    "local vision run": 5
   },
   "mixed_scope_aggregate_omitted": true
 }

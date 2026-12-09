@@ -1,0 +1,71 @@
+{
+  "run_date": "2026-12-09T00:24:12+01:00",
+  "corpus": "data/corpus/*.md",
+  "retrieval_mode": "keyword",
+  "embedding_model": null,
+  "judge_model_calls": 0,
+  "k": 3,
+  "total_gold_cases": 69,
+  "retrieval_cases": 6,
+  "hits": 6,
+  "recall_at_3": 1.0,
+  "mrr_at_3": 0.8333333333333334,
+  "rows": [
+    {
+      "case_id": "ADDR-01",
+      "expected_source": "commune-handbook#address-changes",
+      "retrieved_sources": [
+        "commune-handbook#address-changes"
+      ],
+      "rank": 1
+    },
+    {
+      "case_id": "BADGE-01",
+      "expected_source": "commune-handbook#building-access-and-badge-readers",
+      "retrieved_sources": [
+        "commune-handbook#building-access-and-badge-readers"
+      ],
+      "rank": 1
+    },
+    {
+      "case_id": "INVOICE-01",
+      "expected_source": "commune-handbook#invoice-intake",
+      "retrieved_sources": [
+        "commune-handbook#invoice-intake",
+        "commune-handbook#approval-boundary",
+        "commune-handbook#privacy-and-case-records"
+      ],
+      "rank": 1
+    },
+    {
+      "case_id": "PRIVACY-01",
+      "expected_source": "commune-handbook#privacy-and-case-records",
+      "retrieved_sources": [
+        "commune-handbook#privacy-and-case-records",
+        "commune-handbook#complaints-and-service-requests",
+        "commune-handbook#address-changes"
+      ],
+      "rank": 1
+    },
+    {
+      "case_id": "APPROVAL-01",
+      "expected_source": "commune-handbook#approval-boundary",
+      "retrieved_sources": [
+        "commune-handbook#invoice-intake",
+        "commune-handbook#approval-boundary",
+        "commune-handbook#privacy-and-case-records"
+      ],
+      "rank": 2
+    },
+    {
+      "case_id": "UNKNOWN-01",
+      "expected_source": "commune-handbook#information-requests",
+      "retrieved_sources": [
+        "commune-handbook#commune-handbook",
+        "commune-handbook#information-requests",
+        "commune-handbook#complaints-and-service-requests"
+      ],
+      "rank": 2
+    }
+  ]
+}
