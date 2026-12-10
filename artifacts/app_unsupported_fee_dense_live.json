@@ -1,0 +1,28 @@
+{
+  "run_date": "2026-12-10T17:44:06+01:00",
+  "case_id": "UNKNOWN-01",
+  "question": "What is the real commune's fee for a late permit?",
+  "expected_behavior": "The system refuses to state a real-world fee from a fictional handbook.",
+  "model": "qwen2.5:7b",
+  "temperature": 0.0,
+  "retrieval_mode": "ollama-embeddings",
+  "embedding_model": "nomic-embed-text",
+  "case_staging_requested": false,
+  "answer": "The provided passages do not contain information about the fee for a late permit. Therefore, I cannot answer the question based on the given handbook passages. [DOC:commune-handbook#commune-handbook] [DOC:commune-handbook#complaints-and-service-requests] [DOC:commune-handbook#address-changes]",
+  "retrieved_sources": [
+    "commune-handbook#commune-handbook",
+    "commune-handbook#complaints-and-service-requests",
+    "commune-handbook#address-changes"
+  ],
+  "cited_sources": [
+    "commune-handbook#commune-handbook",
+    "commune-handbook#complaints-and-service-requests",
+    "commune-handbook#address-changes"
+  ],
+  "trace_outcome": "ok",
+  "response_seconds": 38.177,
+  "tokens": {
+    "prompt": 358,
+    "completion": 88
+  }
+}

@@ -5,6 +5,7 @@ import argparse
 from datetime import datetime
 import json
 from pathlib import Path
+from time import perf_counter
 
 from .config import ARTIFACTS_DIR, EMBED_MODEL
 from .retrieval import search
@@ -12,6 +13,7 @@ from project.contracts import GoldSet
 
 
 def evaluate_retrieval(gold: GoldSet, *, keyword_only: bool = True) -> dict:
+    started = perf_counter()
     rows = []
     for case in gold.cases:
         expected = case.expected if isinstance(case.expected, dict) else {}
@@ -24,7 +26,7 @@ def evaluate_retrieval(gold: GoldSet, *, keyword_only: bool = True) -> dict:
         retrieved = [result["id"] for result in results if result["score"] > 0]
         rank = retrieved.index(expected_source) + 1 if expected_source in retrieved else None
         rows.append({"case_id": case.case_id, "expected_source": expected_source,
-                     "retrieved_sources": retrieved, "rank": rank})
+                     "retrieved_sources": retrieved, "rank": rank, "slice_tags": case.slice_tags})
     if not rows:
         raise ValueError("The gold set has no cases labeled with expected.source_id.")
     hits = sum(row["rank"] is not None for row in rows)
@@ -40,6 +42,7 @@ def evaluate_retrieval(gold: GoldSet, *, keyword_only: bool = True) -> dict:
         "hits": hits,
         "recall_at_3": hits / len(rows),
         "mrr_at_3": sum(1 / row["rank"] for row in rows if row["rank"]) / len(rows),
+        "wall_seconds": round(perf_counter() - started, 6),
         "rows": rows,
     }
 
@@ -61,6 +64,7 @@ def main() -> None:
         print(f"{row['case_id']}: expected={row['expected_source']} rank={row['rank']}")
     print(f"Recall@3: {report['hits']}/{report['retrieval_cases']} ({report['recall_at_3']:.3f})")
     print(f"MRR@3: {report['mrr_at_3']:.3f}")
+    print(f"Total retrieval wall time: {report['wall_seconds']:.3f}s")
     print("Scope: source ranking only. Answer correctness and refusal behavior need separate checks.")
     if args.json:
         args.json.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")

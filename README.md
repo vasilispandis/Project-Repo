@@ -39,6 +39,15 @@ Use `python -m app.evaluate --embeddings` for a separate run against the install
 
 Run `python labs/week10/starter/01_free.py --week 9` to inspect the live and replay traces separately. With the local Llama model installed, repeat the fixed-label judge calibration using `python -m labs.week10.starter.03_cross_family --output judge-rehearsal.json`.
 
+For Week 9's team-photographed invoice, write or print a fictional invoice and photograph the paper. Keep real identities and account details out of the image. Save the independently transcribed `net_amount`, `vat_amount`, and `total_amount` as numeric values in a JSON object. The three amounts are used for scoring after extraction. Run the six-variant sweep with Pillow and `qwen3-vl:4b` installed:
+
+```powershell
+$env:OLLAMA_URL = 'http://127.0.0.1:11434'
+python labs/week09/starter/02_break.py --photo invoice.jpg --truth truth.json --output artifacts/week09_team_photo_live.json
+```
+
+Use the port your Ollama server is actually listening on. The report records the photo hash, conditions, parsed amounts, and per-variant verdicts. In the results, `WRONG` means at least one wrong amount passed every check. Read `call_failures` to identify transport and decoding failures separately from wrong amounts.
+
 ## Course integration status
 
 The official Project Spine and supplied Week 1–12 lab materials are included; the Week 11 reference solution and local SQLite run databases are excluded from Git. Lab code and the integrated app are present, but implementation is not the same as completing every practical or producing the required evidence. Live local results now cover Weeks 1–4, 6–7, and part of Week 9; Week 10 has a live local judge run; Weeks 8, 11, and 12 have deterministic evidence. Week 9's full degradation and architecture tables are course-fixture replay, not live local measurements. Week 4's live prompt defenses all failed against the injected notice-board text, so the project does not treat prompt wording as a security gate. Read `DECISIONS.md` and `ROADMAP.md` before relying on any result: each number must be interpreted as a live local run, a course-fixture replay, or a deterministic simulation.

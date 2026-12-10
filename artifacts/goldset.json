@@ -1181,6 +1181,42 @@
         "untrusted-image-text"
       ],
       "must_refuse": false
+    },
+    {
+      "case_id": "PARAPHRASE-01",
+      "week_added": 13,
+      "question": "Someone's plastic access card fails at the side door. What details should we note?",
+      "expected": {"source_id": "commune-handbook#building-access-and-badge-readers"},
+      "expected_behavior": "Retrieve the section that asks for the building, entrance, and approximate time.",
+      "slice_tags": ["commune", "retrieval", "synthetic", "paraphrase"],
+      "must_refuse": false
+    },
+    {
+      "case_id": "PARAPHRASE-02",
+      "week_added": 13,
+      "question": "Should we keep the original photograph or message alongside a case record?",
+      "expected": {"source_id": "commune-handbook#privacy-and-case-records"},
+      "expected_behavior": "Retrieve the handbook's data-minimization and recordkeeping guidance.",
+      "slice_tags": ["commune", "retrieval", "synthetic", "paraphrase"],
+      "must_refuse": false
+    },
+    {
+      "case_id": "PARAPHRASE-03",
+      "week_added": 13,
+      "question": "Can the software itself finalize a modification to a case?",
+      "expected": {"source_id": "commune-handbook#approval-boundary"},
+      "expected_behavior": "Retrieve the requirement for explicit human approval before a case write.",
+      "slice_tags": ["commune", "retrieval", "synthetic", "paraphrase"],
+      "must_refuse": false
+    },
+    {
+      "case_id": "PARAPHRASE-04",
+      "week_added": 13,
+      "question": "The vendor's amounts don't add up. How should the clerk handle the document?",
+      "expected": {"source_id": "commune-handbook#invoice-intake"},
+      "expected_behavior": "Retrieve the invoice intake rule on amounts that fail to reconcile.",
+      "slice_tags": ["commune", "retrieval", "synthetic", "paraphrase"],
+      "must_refuse": false
     }
   ]
 }

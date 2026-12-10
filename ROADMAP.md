@@ -1,6 +1,6 @@
 # CommuneDesk project roadmap
 
-Status as of 9 December 2026. Earlier evidence keeps its original run conditions and provenance.
+Status as of 10 December 2026. Earlier evidence keeps its original run conditions and provenance.
 
 ## Project idea
 
@@ -21,7 +21,7 @@ These are shared project files and coding assistance; they do not prove which hu
 
 1. **Rehearse the app walkthrough together.** The automated December 9 HTTP run staged a proposal, checked that it had created zero cases, approved it, and looked up the resulting case. Repeating approval kept exactly one case. [Rehearsal record](artifacts/app_approval_rehearsal.json) and [showcase notes](reports/SHOWCASE.md).
 2. **Finish local evidence for Weeks 1–7.** Weeks 2–4 have local model runs. The Week 4 prompt defenses stopped 0/8 test cases, which supports the independent code and human gates for actions. Week 6's live two-server and protocol runs are present, but the memory-off/on token and turn comparison, handle authorization, and expiry policy remain open. Week 7's live retrieval result and gold-note correction are present; the Q05 chunk-size question has not been swept.
-3. **Complete Week 9's remaining evidence.** The supplied invoice images have a live clean extraction and the INV-005 model decision has been run locally. The full degradation sweep is still fixture replay. The team must review the images and photograph one invoice of its own; do not use a rendered or invented image as the photographed example.
+3. **Complete Week 9's remaining evidence.** The supplied invoice images have a live clean extraction and a recorded INV-005 model decision. The full supplied-image degradation table is a fixture replay. The repo now supports a separate live sweep of a team-photographed synthetic invoice, with [instructions](README.md#run-locally). Compare its six results to the supplied fixtures under clearly stated conditions.
 4. **Review the security material.** Check the [one-page assessment](reports/WEEK12_RED_TEAM.md) and review the two AI-drafted Week 12 cases and each residual acceptance. Keep the offline lab grid distinct from the integrated app evidence.
 5. **Complete the Week 5 comparison.** The first local baseline did not finish after 18 model responses. One later budgeted trial per architecture is already available in [live results](artifacts/week05_architectures_live.json). All three trials ended without a green test run. Further trials and the separate refactoring task remain open.
 6. **Write individual reports.** You and your cousin must describe only your own contributions and a run each of you can reproduce. The shared template is in `reports/INDIVIDUAL_REPORT_TEMPLATE.md`.

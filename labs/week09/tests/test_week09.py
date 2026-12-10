@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import runpy
 import sys
 from pathlib import Path
 
@@ -111,6 +112,39 @@ def test_jpeg_and_blur_variants_compose_on_an_image(tmp_path):
     Image.new("RGB", (40, 30), "white").save(source)
     transformed = apply_variant(source, "scale=0.4+jpeg=20+blur=1.0")
     assert transformed.size == (16, 12)
+
+
+def test_photo_sweep_uses_all_variants_and_manual_truth(tmp_path, monkeypatch):
+    photo = tmp_path / "invoice.jpg"
+    Image.new("RGB", (40, 30), "white").save(photo)
+    truth = tmp_path / "truth.json"
+    amounts = {"net_amount": 120.0, "vat_amount": 20.4, "total_amount": 140.4}
+    truth.write_text(json.dumps(amounts), encoding="utf-8")
+    output = tmp_path / "sweep.json"
+    calls = []
+
+    def fake_read_group(image, group, fields, *, variant, replay):
+        assert image == photo and replay is None
+        calls.append((group, variant))
+        values = {**{key: str(value) for key, value in amounts.items()},
+                  "invoice_number": "INV-015-LU", "currency": "EUR", "purchase_order": None}
+        return vision.VisionResult(photo.stem, group, variant,
+                                   fields={key: values[key] for key in fields})
+
+    script = STARTER / "02_break.py"
+    monkeypatch.setattr(vision, "read_group", fake_read_group)
+    monkeypatch.setattr(sys, "argv", [str(script), "--photo", str(photo), "--truth", str(truth),
+                                     "--output", str(output)])
+    with pytest.raises(SystemExit) as result:
+        runpy.run_path(str(script), run_name="__main__")
+
+    report = json.loads(output.read_text(encoding="utf-8"))
+    assert result.value.code == 0
+    assert report["input"]["ground_truth"] == amounts
+    assert report["model_calls"] == {"attempted": 12, "transport_failures": 0}
+    assert len(report["sweep"]) == 6 and len(calls) == 12
+    assert all(variant["tally"]["correct"] == 1 for variant in report["sweep"].values())
+    assert all(variant["rows"][0]["call_failures"] == [] for variant in report["sweep"].values())
 
 
 def test_read_group_sends_a_structured_request_without_think_false(monkeypatch, tmp_path):
