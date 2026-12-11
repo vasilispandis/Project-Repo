@@ -1,15 +1,15 @@
 {
-  "trace_rows": 299,
+  "trace_rows": 301,
   "counts_by_source": {
     "course fixture replay": 93,
-    "app": 12,
+    "app": 14,
     "lab": 50,
     "local lab run": 139,
     "local vision run": 5
   },
   "counts_by_week_and_source": {
     "week-9 / course fixture replay": 5,
-    "week-12 / app": 12,
+    "week-12 / app": 14,
     "week-2 / course fixture replay": 30,
     "week-3 / course fixture replay": 48,
     "week-8 / lab": 50,
