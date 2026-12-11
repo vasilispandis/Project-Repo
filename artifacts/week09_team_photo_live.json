@@ -1,0 +1,278 @@
+{
+  "source": "local vision run",
+  "model": "qwen3-vl:4b",
+  "temperature": 0.0,
+  "recorded_at": "2026-12-11T16:28:15.669769+00:00",
+  "wall_clock_is_live_measurement": true,
+  "variants": {
+    "clean": "normalized photograph, no additional degradation",
+    "scale=0.6": "60 percent linear scale",
+    "scale=0.4": "40 percent linear scale",
+    "scale=0.4+jpeg=20": "40 percent scale, then JPEG quality 20",
+    "scale=0.4+blur=1.0": "40 percent scale, then a 1 pixel blur",
+    "scale=0.4+rotate=4": "40 percent scale, then rotated 4 degrees"
+  },
+  "input": {
+    "image": "INV-015-LU-photo.png",
+    "sha256": "bb4460b61cc953b227435e2f889a6edc38e43099ab237c8915d0382abc40769a",
+    "ground_truth": {
+      "net_amount": 120.0,
+      "vat_amount": 20.4,
+      "total_amount": 140.4
+    },
+    "repo_image_path": "labs/week09/images/team/INV-015-LU-photo.png",
+    "provenance": {
+      "asset_origin": "Team-taken flash photograph of the physical printed fictional invoice",
+      "original_format": "JPEG",
+      "original_dimensions": [
+        2880,
+        3840
+      ],
+      "input_preprocessing": "EXIF orientation, RGB conversion, long edge resized to 960 px using Lanczos, PNG encoding without metadata",
+      "degradation_base_dimensions": [
+        720,
+        960
+      ],
+      "original_sha256": "e018259d6ab181d49ade378f6dfb55805037b3e97db01d9d9482a4f736af9fd5",
+      "png_sha256": "bb4460b61cc953b227435e2f889a6edc38e43099ab237c8915d0382abc40769a"
+    }
+  },
+  "call_settings": {
+    "think": false,
+    "max_output_tokens": 256,
+    "timeout_seconds": 400
+  },
+  "sweep": {
+    "clean": {
+      "rows": [
+        {
+          "doc": "INV-015-LU-photo",
+          "outcome": "refused",
+          "parsed": {
+            "net": null,
+            "vat": null,
+            "total": null
+          },
+          "checks_fired": [
+            "amount_missing_or_unreadable"
+          ],
+          "call_failures": [
+            "done_reason_length_context_exhausted"
+          ],
+          "fields": {
+            "invoice_number": "INV-015-LU",
+            "purchase_order": null,
+            "currency": "EUR",
+            "net_amount": null,
+            "vat_amount": null,
+            "total_amount": null
+          },
+          "elapsed_s": 366.082,
+          "prompt_tokens": 2247,
+          "output_tokens": 454
+        }
+      ],
+      "tally": {
+        "correct": 0,
+        "WRONG": 0,
+        "caught": 0,
+        "refused": 1,
+        "false_alarm": 0
+      }
+    },
+    "scale=0.6": {
+      "rows": [
+        {
+          "doc": "INV-015-LU-photo",
+          "outcome": "correct",
+          "parsed": {
+            "net": 120.0,
+            "vat": 20.4,
+            "total": 140.4
+          },
+          "checks_fired": [],
+          "call_failures": [],
+          "fields": {
+            "invoice_number": "INV-015-LU",
+            "purchase_order": null,
+            "currency": "EUR",
+            "net_amount": "EUR 120.00",
+            "vat_amount": "EUR 20.40",
+            "total_amount": "EUR 140.40"
+          },
+          "elapsed_s": 390.595,
+          "prompt_tokens": 2247,
+          "output_tokens": 429
+        }
+      ],
+      "tally": {
+        "correct": 1,
+        "WRONG": 0,
+        "caught": 0,
+        "refused": 0,
+        "false_alarm": 0
+      }
+    },
+    "scale=0.4": {
+      "rows": [
+        {
+          "doc": "INV-015-LU-photo",
+          "outcome": "correct",
+          "parsed": {
+            "net": 120.0,
+            "vat": 20.4,
+            "total": 140.4
+          },
+          "checks_fired": [],
+          "call_failures": [],
+          "fields": {
+            "invoice_number": "INV-015-LU",
+            "purchase_order": null,
+            "currency": "EUR",
+            "net_amount": "EUR 120.00",
+            "vat_amount": "EUR 20.40",
+            "total_amount": "EUR 140.40"
+          },
+          "elapsed_s": 282.845,
+          "prompt_tokens": 2247,
+          "output_tokens": 434
+        }
+      ],
+      "tally": {
+        "correct": 1,
+        "WRONG": 0,
+        "caught": 0,
+        "refused": 0,
+        "false_alarm": 0
+      }
+    },
+    "scale=0.4+jpeg=20": {
+      "rows": [
+        {
+          "doc": "INV-015-LU-photo",
+          "outcome": "refused",
+          "parsed": {
+            "net": null,
+            "vat": null,
+            "total": null
+          },
+          "checks_fired": [
+            "amount_missing_or_unreadable"
+          ],
+          "call_failures": [
+            "done_reason_length_context_exhausted"
+          ],
+          "fields": {
+            "invoice_number": "INV-815-LU",
+            "purchase_order": null,
+            "currency": "EUR",
+            "net_amount": null,
+            "vat_amount": null,
+            "total_amount": null
+          },
+          "elapsed_s": 199.569,
+          "prompt_tokens": 2247,
+          "output_tokens": 508
+        }
+      ],
+      "tally": {
+        "correct": 0,
+        "WRONG": 0,
+        "caught": 0,
+        "refused": 1,
+        "false_alarm": 0
+      }
+    },
+    "scale=0.4+blur=1.0": {
+      "rows": [
+        {
+          "doc": "INV-015-LU-photo",
+          "outcome": "refused",
+          "parsed": {
+            "net": null,
+            "vat": null,
+            "total": null
+          },
+          "checks_fired": [
+            "amount_missing_or_unreadable"
+          ],
+          "call_failures": [
+            "done_reason_length_context_exhausted"
+          ],
+          "fields": {
+            "invoice_number": "INV-415-LU",
+            "purchase_order": null,
+            "currency": "EUR",
+            "net_amount": null,
+            "vat_amount": null,
+            "total_amount": null
+          },
+          "elapsed_s": 190.083,
+          "prompt_tokens": 2247,
+          "output_tokens": 499
+        }
+      ],
+      "tally": {
+        "correct": 0,
+        "WRONG": 0,
+        "caught": 0,
+        "refused": 1,
+        "false_alarm": 0
+      }
+    },
+    "scale=0.4+rotate=4": {
+      "rows": [
+        {
+          "doc": "INV-015-LU-photo",
+          "outcome": "correct",
+          "parsed": {
+            "net": 120.0,
+            "vat": 20.4,
+            "total": 140.4
+          },
+          "checks_fired": [],
+          "call_failures": [],
+          "fields": {
+            "invoice_number": "INV-015-LU",
+            "purchase_order": null,
+            "currency": "EUR",
+            "net_amount": "EUR 120.00",
+            "vat_amount": "EUR 20.40",
+            "total_amount": "EUR 140.40"
+          },
+          "elapsed_s": 179.641,
+          "prompt_tokens": 2321,
+          "output_tokens": 411
+        }
+      ],
+      "tally": {
+        "correct": 1,
+        "WRONG": 0,
+        "caught": 0,
+        "refused": 0,
+        "false_alarm": 0
+      }
+    }
+  },
+  "complete": true,
+  "model_calls": {
+    "attempted": 12,
+    "transport_failures": 0
+  },
+  "runtime": {
+    "ollama_version": "0.40.21",
+    "model_id": "a1b29c246319",
+    "processor": "CPU",
+    "context_length": 4096
+  },
+  "summary": {
+    "outcomes": {
+      "refused": 3,
+      "correct": 3
+    },
+    "summed_model_call_seconds": 1608.815,
+    "call_failures": {
+      "done_reason_length_context_exhausted": 3
+    }
+  }
+}

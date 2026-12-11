@@ -93,7 +93,7 @@ def validate_invoice(raw: str) -> tuple[dict | None, str | None]:
 
 
 def validate_citations(answer: str, sources: list[dict]) -> tuple[bool, list[str]]:
-    cited = re.findall(r"\[DOC:([^\]]+)\]", answer)
+    cited = list(dict.fromkeys(re.findall(r"\[DOC:([^\]]+)\]", answer)))
     allowed = {item["id"] for item in sources}
     if not cited:
         return False, []

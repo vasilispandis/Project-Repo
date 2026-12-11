@@ -1,0 +1,27 @@
+{
+  "document_id": "INV-015-LU",
+  "document_type": "invoice",
+  "supplier": "Demo Office Supplies",
+  "invoice_number": "INV-015-LU",
+  "invoice_date": "2026-12-11",
+  "purchase_order": null,
+  "currency": "EUR",
+  "net_amount": 120.0,
+  "vat_amount": 20.4,
+  "total_amount": 140.4,
+  "provenance": {
+    "asset_origin": "Team-taken flash photograph of the physical printed fictional invoice",
+    "original_format": "JPEG",
+    "original_dimensions": [
+      2880,
+      3840
+    ],
+    "input_preprocessing": "EXIF orientation, RGB conversion, long edge resized to 960 px using Lanczos, PNG encoding without metadata",
+    "degradation_base_dimensions": [
+      720,
+      960
+    ],
+    "original_sha256": "e018259d6ab181d49ade378f6dfb55805037b3e97db01d9d9482a4f736af9fd5",
+    "png_sha256": "bb4460b61cc953b227435e2f889a6edc38e43099ab237c8915d0382abc40769a"
+  }
+}

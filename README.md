@@ -1,10 +1,10 @@
-# Service Desk Assistant (Project-Repo)
+# CommuneDesk (Project-Repo)
 
 Project Repository for group 15.
 
-This is a local-first prototype for a staff-facing request review workflow. A staff member can enter a request or invoice image, retrieve relevant course sample guidance, check extracted invoice arithmetic, and stage a case for a separate human approval step.
+CommuneDesk is a local-first prototype for a fictional town-hall service desk. A staff member can submit a resident message or invoice image, retrieve relevant handbook sections, check extracted invoice arithmetic, and stage a case for human approval.
 
-The included handbook and examples are course sample material, not official policy. The app talks only to a local Ollama server; it does not send requests to a hosted model service.
+The course labs use fictional commune data. The included handbook is synthetic and must not be treated as real Luxembourg policy. The app talks only to a local Ollama server; it does not send requests to a hosted model service.
 
 ## What is here
 
@@ -12,57 +12,62 @@ The included handbook and examples are course sample material, not official poli
 - Handbook retrieval using local Ollama embeddings when available, with a transparent lexical fallback.
 - Grounded response generation that must cite retrieved document IDs.
 - Optional invoice extraction with `qwen3-vl:4b` and deterministic field/arithmetic checks. A purchase order is optional.
-- Random case/proposal handles and idempotent human approval in SQLite. An explicit case-memory lookup reuses only an approved case's status, route, and linked handbook sections; it never stores the original message or invoice image.
+- Random case/proposal handles and idempotent human approval in SQLite.
+- An approved case handle can recall only the saved status, route, and linked handbook sections; the app does not retain the original request or invoice image.
 - Redacted traces and guard events: the logs record rule names and source IDs, not the resident's raw message or blocked text.
 - A retrieval evaluation script and a small editable gold set.
 
 ## Run locally
 
-Requirements: Python 3.11+ and Ollama 0.12.7 or later. Qwen3-VL requires that Ollama version. This scaffold uses `qwen3:4b-instruct` and `nomic-embed-text`; image extraction also needs `qwen3-vl:4b`.
-
-From a new PowerShell window, create the project environment and install its Python dependency once:
+From a fresh clone, install the project spine with Python 3.11 or later. Ollama is optional for the text fallback and required for vision. The course configuration uses `qwen3:4b-instruct`, `nomic-embed-text`, and `qwen3-vl:4b`. Qwen3-VL needs Ollama 0.12.7 or later.
 
 ```powershell
-cd D:\GenAI-TownHall-Agent
-py -3 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -e ".[test]"
+python -m pip install -e .
+$env:OLLAMA_URL = 'http://127.0.0.1:11434'
+python -m app.server
 ```
 
-If `.venv` already exists, skip the `venv` command. Run the server and retrieval check with that same interpreter so the installed project dependency is available:
+Open `http://127.0.0.1:8000`. On a running Ollama server, use `ollama pull` with the model names above, or set `OLLAMA_CHAT_MODEL` to an installed text model. The two optional PowerShell helpers use a separate endpoint on port `11435` with models stored in `.ollama-models` inside the checkout. If Ollama is unavailable, the text demo uses rule routing, keyword retrieval, and an extractive answer with a citation.
+
+To score retrieval without model calls:
 
 ```powershell
-cd D:\GenAI-TownHall-Agent
-.\scripts\start-ollama-d.ps1
-.\scripts\pull-course-models.ps1
-.\.venv\Scripts\python.exe -m app.server
+python -m app.evaluate
+python -m project.verify --require-all
 ```
 
-The helper starts a separate local Ollama endpoint on port `11435` and stores its models under `D:\GenAI-TownHall-Agent\.ollama-models` (ignored by Git). It leaves the Ollama app/server on port `11434` alone. Open `http://127.0.0.1:8000`. If Ollama is unavailable, the demo falls back to rule routing, keyword retrieval, and an extractive answer with a citation.
+Use `python -m app.evaluate --embeddings` for a separate run against the installed embedding model. This mode reports an error if it falls back to keyword retrieval. Both score only cases with a labeled source ID. Pass `--json PATH` to save a new run. The [showcase guide](reports/SHOWCASE.md) links the rehearsal evidence and final submission checks.
 
-To score retrieval without generating answers or using a model judge (the local embedding model may be used for ranking):
+Run `python labs/week10/starter/01_free.py --week 9` to inspect the live and replay traces separately. With the local Llama model installed, repeat the fixed-label judge calibration using `python -m labs.week10.starter.03_cross_family --output judge-rehearsal.json`.
+
+For Week 9's team-photographed invoice, write or print a fictional invoice and photograph the paper. Keep real identities and account details out of the image. Save the independently transcribed `net_amount`, `vat_amount`, and `total_amount` as numeric values in a JSON object. The three amounts are used for scoring after extraction. Run the six-variant sweep with Pillow and `qwen3-vl:4b` installed:
 
 ```powershell
-.\.venv\Scripts\python.exe -m app.evaluate
+$env:OLLAMA_URL = 'http://127.0.0.1:11434'
+python labs/week09/starter/02_break.py --photo invoice.jpg --truth truth.json --output artifacts/week09_team_photo_live.json
 ```
 
-The score uses only gold-set cases with an explicit expected source ID. Cases without a source label are counted separately and excluded from Recall@3 and MRR.
+Use the port your Ollama server is actually listening on. The report records the photo hash, conditions, parsed amounts, and per-variant verdicts. In the results, `WRONG` means at least one wrong amount passed every check. Read `call_failures` to identify transport and decoding failures separately from wrong amounts.
 
-## Run regression tests
+The team fixture `INV-015-LU` and its checked ground truth are in [the Week 9 images](labs/week09/images/team). For a machine where the default thinking calls run too slowly, `--no-think`, `--max-output-tokens`, and `--timeout-seconds` record the changed conditions in the result. The photo sweep saves each completed condition to the requested output file.
+
+Reproduce the team photo's bounded CPU run from the project root:
 
 ```powershell
-.\.venv\Scripts\python.exe -m pytest
+$env:OLLAMA_URL = 'http://127.0.0.1:11434'
+python labs/week09/starter/02_break.py --photo labs/week09/images/team/INV-015-LU-photo.png --truth labs/week09/images/team/INV-015-LU-ground-truth.json --output week09-recheck.json --no-think --max-output-tokens 256 --timeout-seconds 400
 ```
 
-The Week 5 `toyrepo` is an intentionally failing teaching baseline: its one known failing test is the bug students are asked to fix on a copy. It is excluded from the root regression suite; running `python run_tests.py` from `labs/week05/toyrepo` reproduces that baseline.
+For a separate local OCR comparison, install `rapidocr-onnxruntime==1.4.4` and use the same photo and truth files with `python labs/week09/starter/04_photo_ocr.py --photo invoice.png --truth truth.json --output week09_ocr.json`. This baseline relies on the invoice's printed labels and row layout.
 
 ## Course integration status
 
-The official Project Spine and supplied Week 1–12 lab materials are included; the Week 11 reference solution and local SQLite run databases are excluded from Git. Lab code and the integrated app are present, but implementation is not the same as completing every practical or producing the required evidence. Live local results cover Weeks 1–4, 6–7, and part of Week 9; Week 10 has a live local judge run; Weeks 8, 11, and 12 have deterministic evidence. Week 9's clean extraction and full degradation/architecture sweep have live local measurements in artifacts/week09_extractions_live.json and artifacts/week09_break_live.json, using five synthetic invoices; one run is not a reliability estimate. Week 4's live prompt defenses all failed against the injected notice-board text, so the project does not treat prompt wording as a security gate. The instructor clarified that ontologies are exam-reference material and that no ethics-side project contribution is required. Ontologies and Use Cases remain separate Moodle activities; follow the project brief for the report and the Week 14 showcase.
+The repository includes the official Project Spine, the supplied Week 1–12 materials, and the integrated app. `DECISIONS.md` distinguishes live local runs, course-fixture replays, and deterministic simulations. The Week 11 reference solution and local SQLite run databases are excluded from Git.
 
-The local Ollama endpoint currently has `qwen3:4b-instruct`, `qwen2.5:7b`, `nomic-embed-text`, and `qwen3-vl:4b` installed. Week 9 has a live clean-image extraction, a live INV-005 injection decision, and a live degradation and architecture sweep on five synthetic invoices. The clean run had two false alarms and no wrong amount accepted in that five-document sample; it is not a reliability estimate. The team still needs to photograph its own invoice. The Moodle showcase brief calls for a realistic request with cost and latency, a guardrail trigger with its record, one measured evaluation result with its conditions, and one failure with the first proposed fix; every member should answer at least one question. Moodle records the project repository URL as https://github.com/vasilispandis/Project-Repo.git, and that GitHub repository is public. The files document the work actually present; no weekly progress is claimed without supporting evidence.
+Week 9 includes a live clean run on five supplied images, a separate course-fixture replay for their degradation and architecture tables, and a live six-variant sweep on the team's own photo. The team photo run produced three correct results and three refusals. [Live Week 9 photo results](artifacts/week09_team_photo_live.json) · [Local OCR comparison](artifacts/week09_team_photo_ocr.json)
 
-The human team is you and your cousin. Each person must write their own report from work they personally understand and runs they can reproduce. Start from `reports/INDIVIDUAL_REPORT_TEMPLATE.md`; review the shared code and evidence together, but do not copy one person's contribution into the other's report. AI assistance is disclosed in `DECISIONS.md`.
+Each team member writes their own report about the work they personally contributed and can defend. See the [individual report template](reports/INDIVIDUAL_REPORT_TEMPLATE.md) and the AI-use declaration in [DECISIONS.md](DECISIONS.md).
 
 ## Safety and scope
 
-This prototype stages proposals; it never sends email, changes a real record, pays an invoice, or contacts an external organization. Invoice arithmetic is checked in code. The local demo has no staff sign-in or multi-user authentication, so do not put real personal or financial data in it.
+This prototype stages proposals; it never sends email, changes a real resident record, pays an invoice, or contacts a municipality. Invoice arithmetic is checked in code. The local demo has no multi-user authentication, so do not put real resident or financial data in it.

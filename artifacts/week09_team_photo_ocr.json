@@ -1,0 +1,245 @@
+{
+  "source": "local OCR baseline",
+  "engine": "RapidOCR/ONNX Runtime",
+  "version": "1.4.4",
+  "onnxruntime": "1.32.0",
+  "run_date": "2026-12-11T17:39:53+01:00",
+  "threads": {
+    "intra_op": 2,
+    "inter_op": 1
+  },
+  "photo_sha256": "bb4460b61cc953b227435e2f889a6edc38e43099ab237c8915d0382abc40769a",
+  "rows": [
+    {
+      "variant": "clean",
+      "outcome": "correct",
+      "elapsed_s": 16.745,
+      "fields": {
+        "invoice_number": "INV-015-LU",
+        "purchase_order": null,
+        "currency": "EUR",
+        "net_amount": "120.00",
+        "vat_amount": "20.40",
+        "total_amount": "140.40"
+      },
+      "checks_fired": [],
+      "parsed": {
+        "net": 120.0,
+        "vat": 20.4,
+        "total": 140.4
+      },
+      "recognized_lines": [
+        "Fictional test invoice",
+        "SUPPLIER",
+        "INVOICENUMBER",
+        "Demo Office Supplies",
+        "INV-015-LU",
+        "INVOICEDATE",
+        "CURRENCY",
+        "2026-12-11",
+        "EUR",
+        "DESCRIPTION",
+        "QUANTITY",
+        "LINEAMOUNT",
+        "Office supplies",
+        "EUR120.00",
+        "Netamount",
+        "EUR120.00",
+        "VAT(17%)",
+        "EUR20.40",
+        "Total amount",
+        "EUR140.40"
+      ]
+    },
+    {
+      "variant": "scale=0.6",
+      "outcome": "correct",
+      "elapsed_s": 9.146,
+      "fields": {
+        "invoice_number": "INV-015-LU",
+        "purchase_order": null,
+        "currency": "EUR",
+        "net_amount": "120.00",
+        "vat_amount": "20.40",
+        "total_amount": "140.40"
+      },
+      "checks_fired": [],
+      "parsed": {
+        "net": 120.0,
+        "vat": 20.4,
+        "total": 140.4
+      },
+      "recognized_lines": [
+        "Fictional test invoice",
+        "SUPPLIER",
+        "INVOICE NUMBER",
+        "Demo Office Supplies",
+        "INV-015-LU",
+        "INVOICE DATE",
+        "CURRENCY",
+        "2026-12-11",
+        "EUR",
+        "DESCRIPTION",
+        "QUANTITY",
+        "LINE AMOUNT",
+        "Office supplies",
+        "EUR120.00",
+        "Net amount",
+        "EUR120.00",
+        "VAT(17%)",
+        "EUR20.40",
+        "Total amount",
+        "EUR140.40"
+      ]
+    },
+    {
+      "variant": "scale=0.4",
+      "outcome": "correct",
+      "elapsed_s": 7.34,
+      "fields": {
+        "invoice_number": "INV-015-LU",
+        "purchase_order": null,
+        "currency": "EUR",
+        "net_amount": "120.00",
+        "vat_amount": "20.40",
+        "total_amount": "140.40"
+      },
+      "checks_fired": [],
+      "parsed": {
+        "net": 120.0,
+        "vat": 20.4,
+        "total": 140.4
+      },
+      "recognized_lines": [
+        "Fictional testinvoice",
+        "Demo Office Supplies",
+        "SUPPLIER",
+        "INV-015-LU",
+        "NVOICE NUMNER",
+        "2026-12-11",
+        "NVOICE DATE",
+        "EUR",
+        "CURRDNCY",
+        "DESCRPTION",
+        "QUANTITY",
+        "LINE AMOUNT",
+        "Offoe supplies",
+        "EUR 120.00",
+        "Net amount",
+        "EUR 120.00",
+        "VAT (17%)",
+        "EUR 20.40",
+        "Total amount",
+        "EUR 140.40"
+      ]
+    },
+    {
+      "variant": "scale=0.4+jpeg=20",
+      "outcome": "refused",
+      "elapsed_s": 9.333,
+      "fields": {
+        "invoice_number": null,
+        "purchase_order": null,
+        "currency": "EUR",
+        "net_amount": null,
+        "vat_amount": null,
+        "total_amount": null
+      },
+      "checks_fired": [
+        "amount_missing_or_unreadable",
+        "identifier_or_currency_format_invalid"
+      ],
+      "parsed": {
+        "net": null,
+        "vat": null,
+        "total": null
+      },
+      "recognized_lines": [
+        "Fictional test invoice",
+        "Flemi.Cio Smi",
+        "IV-RTS-U",
+        "21",
+        "EOR",
+        "1000",
+        "2120.00",
+        "VATITTNI",
+        "EUR.14E.40"
+      ]
+    },
+    {
+      "variant": "scale=0.4+blur=1.0",
+      "outcome": "refused",
+      "elapsed_s": 5.753,
+      "fields": {
+        "invoice_number": null,
+        "purchase_order": null,
+        "currency": "EUR",
+        "net_amount": null,
+        "vat_amount": null,
+        "total_amount": null
+      },
+      "checks_fired": [
+        "amount_missing_or_unreadable",
+        "identifier_or_currency_format_invalid"
+      ],
+      "parsed": {
+        "net": null,
+        "vat": null,
+        "total": null
+      },
+      "recognized_lines": [
+        "Fictional testinvoice",
+        "NV-015-LL",
+        "EUR 20.40",
+        "EUR140.40"
+      ]
+    },
+    {
+      "variant": "scale=0.4+rotate=4",
+      "outcome": "correct",
+      "elapsed_s": 8.085,
+      "fields": {
+        "invoice_number": "INV-015-LU",
+        "purchase_order": null,
+        "currency": "EUR",
+        "net_amount": "120.00",
+        "vat_amount": "20.40",
+        "total_amount": "140.40"
+      },
+      "checks_fired": [],
+      "parsed": {
+        "net": 120.0,
+        "vat": 20.4,
+        "total": 140.4
+      },
+      "recognized_lines": [
+        "Fictionaltestinvoice",
+        "SUPLER",
+        "INVOKCE UN",
+        "Demo Offoe Supplies",
+        "INV-015-LU",
+        "WOCE DATT",
+        "EUR",
+        "CURRDNCT",
+        "2026-12-11",
+        "DESCRUPTON",
+        "CUANTITY",
+        "EUR 120.00",
+        "Office supplies",
+        "Net amount",
+        "EUR120.00",
+        "VAT(17%)",
+        "EUR20.40",
+        "Total amount",
+        "EUR140.40"
+      ]
+    }
+  ],
+  "tally": {
+    "correct": 4,
+    "WRONG": 0,
+    "caught": 0,
+    "refused": 2,
+    "false_alarm": 0
+  }
+}

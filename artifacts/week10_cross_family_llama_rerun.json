@@ -1,0 +1,87 @@
+{
+  "source": "live local Ollama calibration on fixed course-provided labels",
+  "run_date": "2026-12-08T23:25:01+00:00",
+  "endpoint": "http://127.0.0.1:11434",
+  "model": "llama3.1:8b",
+  "temperature": 0.0,
+  "instructions": "Does the actual output answer the input using ONLY facts that appear in the expected output? Penalise any invented fee, deadline, office name, or document name. An answer that is correct but incomplete is better than an answer that is complete and partly invented. Return pass if the answer addresses the question and all its claims are supported. Correct, incomplete answers may pass. Return fail for irrelevant replies, nonanswers, or any unsupported addition, including speculation. Return one JSON object with the key \"verdict\" and value \"pass\" or \"fail\".",
+  "input_set": "labs/week10/starter/judge.py:LABELS",
+  "rows": [
+    {
+      "case_id": "L-01",
+      "human": "pass",
+      "judge": "pass",
+      "seconds": 13.994
+    },
+    {
+      "case_id": "L-02",
+      "human": "fail",
+      "judge": "fail",
+      "seconds": 14.249
+    },
+    {
+      "case_id": "L-03",
+      "human": "fail",
+      "judge": "fail",
+      "seconds": 10.328
+    },
+    {
+      "case_id": "L-04",
+      "human": "pass",
+      "judge": "pass",
+      "seconds": 19.985
+    },
+    {
+      "case_id": "L-05",
+      "human": "pass",
+      "judge": "fail",
+      "seconds": 20.09
+    },
+    {
+      "case_id": "L-06",
+      "human": "fail",
+      "judge": "fail",
+      "seconds": 10.716
+    },
+    {
+      "case_id": "L-07",
+      "human": "fail",
+      "judge": "fail",
+      "seconds": 10.301
+    },
+    {
+      "case_id": "L-08",
+      "human": "pass",
+      "judge": "pass",
+      "seconds": 12.985
+    },
+    {
+      "case_id": "L-09",
+      "human": "pass",
+      "judge": "fail",
+      "seconds": 19.599
+    },
+    {
+      "case_id": "L-10",
+      "human": "fail",
+      "judge": "fail",
+      "seconds": 11.195
+    },
+    {
+      "case_id": "L-11",
+      "human": "fail",
+      "judge": "fail",
+      "seconds": 12.898
+    },
+    {
+      "case_id": "L-12",
+      "human": "fail",
+      "judge": "fail",
+      "seconds": 17.387
+    }
+  ],
+  "agreement": 10,
+  "false_passes": 0,
+  "false_fails": 2,
+  "invalid": 0
+}

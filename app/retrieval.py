@@ -7,7 +7,7 @@ import math
 import re
 from pathlib import Path
 
-from .config import CORPUS_DIR, INDEX_PATH
+from .config import CORPUS_DIR, EMBED_MODEL, INDEX_PATH, OLLAMA_URL
 from .llm import embed_many, ModelUnavailable
 
 _chunks: list[dict] | None = None
@@ -69,7 +69,13 @@ def load_chunks() -> list[dict]:
 
 
 def _fingerprint(chunks: list[dict]) -> str:
-    return hashlib.sha256("\n".join(x["id"] + x["text"] for x in chunks).encode()).hexdigest()
+    inputs = {
+        "model": EMBED_MODEL,
+        "endpoint": OLLAMA_URL,
+        "chunks": chunks,
+    }
+    encoded = json.dumps(inputs, sort_keys=True, ensure_ascii=False).encode("utf-8")
+    return hashlib.sha256(encoded).hexdigest()
 
 
 def _load_vectors(chunks: list[dict]) -> bool:
@@ -96,6 +102,8 @@ def _load_vectors(chunks: list[dict]) -> bool:
 
 
 def _cosine(left: list[float], right: list[float]) -> float:
+    if len(left) != len(right):
+        raise ValueError("Embedding vector dimensions differ.")
     dot = sum(a * b for a, b in zip(left, right))
     norm_l = math.sqrt(sum(a * a for a in left))
     norm_r = math.sqrt(sum(b * b for b in right))
@@ -142,18 +150,19 @@ def supports_answer(query: str, source: dict) -> bool:
     return semantic_score >= 0.62 or lexical_score >= 0.50
 
 
-def search(query: str, top_k: int = 3) -> tuple[list[dict], str]:
+def search(query: str, top_k: int = 3, *, keyword_only: bool = False) -> tuple[list[dict], str]:
     chunks = load_chunks()
     if not chunks:
         return [], "empty-corpus"
-    if _vectors is None and _mode != "keyword-fallback":
-        _load_vectors(chunks)
-    if _vectors is not None:
-        try:
-            query_vector = embed_many([query])[0]
-            ranked = sorted(zip(chunks, _vectors), key=lambda pair: _cosine(query_vector, pair[1]), reverse=True)
-            return [{**row, "score": _cosine(query_vector, vec)} for row, vec in ranked[:top_k]], _mode
-        except (ModelUnavailable, OSError, TypeError, ValueError):
-            pass
+    if not keyword_only:
+        if _vectors is None and _mode != "keyword-fallback":
+            _load_vectors(chunks)
+        if _vectors is not None:
+            try:
+                query_vector = embed_many([query])[0]
+                ranked = sorted(zip(chunks, _vectors), key=lambda pair: _cosine(query_vector, pair[1]), reverse=True)
+                return [{**row, "score": _cosine(query_vector, vec)} for row, vec in ranked[:top_k]], _mode
+            except (ModelUnavailable, OSError, TypeError, ValueError):
+                pass
     ranked = sorted(chunks, key=lambda row: _keyword_score(query, row["title"] + " " + row["text"]), reverse=True)
     return [{**row, "score": _keyword_score(query, row["title"] + " " + row["text"])} for row in ranked[:top_k]], "keyword-fallback"

@@ -1,0 +1,26 @@
+name: Model-free evaluation
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install test dependencies
+        run: python -m pip install -e . pytest pillow
+      - name: Verify the artifact contracts
+        run: python -m project.verify --require-all
+      - name: Check retrieval rankings
+        run: python -m app.evaluate
+      - name: Run model-free regression tests
+        run: time python -m pytest -q -m 'not judged' tests labs/week10/starter project_spine/tests labs/week09/tests
