@@ -1,6 +1,6 @@
 {
   "source": "local embedding run",
-  "recorded_at": "2026-12-08T13:53:11.075790+00:00",
+  "recorded_at": "2026-12-11T21:46:47.377523+00:00",
   "embedding_model": "nomic-embed-text:latest",
   "changed_variable": "chunk_size",
   "fixed_overlap": 80,
@@ -10,8 +10,8 @@
       "chunk_size": 300,
       "overlap": 80,
       "chunk_count": 187,
-      "index_and_query_seconds": 20.633,
-      "index_seconds": 20.002,
+      "index_and_query_seconds": 45.751,
+      "index_seconds": 45.327,
       "answerable_questions": 11,
       "dense_recall_at_5_questions": 10,
       "rows": [
@@ -154,8 +154,8 @@
       "chunk_size": 600,
       "overlap": 80,
       "chunk_count": 95,
-      "index_and_query_seconds": 6.421,
-      "index_seconds": 6.074,
+      "index_and_query_seconds": 6.443,
+      "index_seconds": 6.211,
       "answerable_questions": 11,
       "dense_recall_at_5_questions": 10,
       "rows": [
@@ -298,8 +298,8 @@
       "chunk_size": 1200,
       "overlap": 80,
       "chunk_count": 57,
-      "index_and_query_seconds": 5.396,
-      "index_seconds": 5.098,
+      "index_and_query_seconds": 1.625,
+      "index_seconds": 1.319,
       "answerable_questions": 11,
       "dense_recall_at_5_questions": 10,
       "rows": [
@@ -439,5 +439,5 @@
       ]
     }
   ],
-  "total_seconds": 32.45
+  "total_seconds": 53.819
 }

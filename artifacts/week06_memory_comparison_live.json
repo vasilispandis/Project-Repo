@@ -1,6 +1,6 @@
 {
   "source": "local illustrative memory comparison",
-  "recorded_at": "2026-12-08T14:44:36.224238+00:00",
+  "recorded_at": "2026-12-11T21:45:17.194609+00:00",
   "model": "qwen3:4b-instruct",
   "conditions": {
     "temperature": 0,
@@ -19,14 +19,14 @@
         "prompt_tokens": 73,
         "completion_tokens": 14,
         "total_tokens": 87,
-        "elapsed_s": 24.726
+        "elapsed_s": 0.452
       },
       {
         "answer": "The town hall should use email for Alex's appointment reminder.",
         "prompt_tokens": 104,
         "completion_tokens": 13,
         "total_tokens": 117,
-        "elapsed_s": 0.531
+        "elapsed_s": 0.378
       }
     ],
     "summary": {
@@ -34,7 +34,7 @@
       "prompt_tokens": 177,
       "completion_tokens": 27,
       "total_tokens": 204,
-      "wall_clock_s": 25.257
+      "wall_clock_s": 0.83
     },
     "final_answer_mentions_email": true
   },
@@ -48,7 +48,7 @@
         "prompt_tokens": 90,
         "completion_tokens": 13,
         "total_tokens": 103,
-        "elapsed_s": 0.663
+        "elapsed_s": 0.288
       }
     ],
     "summary": {
@@ -56,7 +56,7 @@
       "prompt_tokens": 90,
       "completion_tokens": 13,
       "total_tokens": 103,
-      "wall_clock_s": 0.663
+      "wall_clock_s": 0.288
     },
     "final_answer_mentions_email": true
   },

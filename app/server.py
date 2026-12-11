@@ -91,9 +91,13 @@ def _page(*, result: dict | None = None, error: str | None = None, case: dict | 
         )
     if result:
         if result.get("error"):
+            trace_id = result.get("trace_id")
             status_parts.append(
                 f'<div class="notice notice-error" role="alert"><strong>Request not completed</strong>'
-                f'<p>{_e(result["error"])}</p></div>'
+                f'<p>{_e(result["error"])}</p>'
+                + (f'<p class="fine-print">Trace ID: <code>{_e(trace_id)}</code></p>'
+                   if trace_id else "")
+                + '</div>'
             )
         else:
             sources = result.get("sources") or []
@@ -113,7 +117,7 @@ def _page(*, result: dict | None = None, error: str | None = None, case: dict | 
                 '<dl class="detail-grid">'
                 f'<div><dt>Processing time</dt><dd>{elapsed:.2f} seconds</dd></div>'
                 f'<div><dt>Local model</dt><dd>{_e(model_label)}</dd></div>'
-                f'<div><dt>Tokens</dt><dd>{total_tokens} total · {prompt_tokens} prompt · {completion_tokens} response</dd></div>'
+                f'<div><dt>Tokens</dt><dd>{total_tokens} total · {prompt_tokens} input · {completion_tokens} output</dd></div>'
                 '<div><dt>Cost basis</dt><dd>Local inference; electricity cost is not measured</dd></div>'
                 f'<div><dt>Retrieval method</dt><dd>{_e(retrieval_mode)}</dd></div>'
                 f'<div><dt>Trace ID</dt><dd><code>{_e(trace_id)}</code></dd></div>'
@@ -139,7 +143,7 @@ def _page(*, result: dict | None = None, error: str | None = None, case: dict | 
             invoice = result.get("invoice")
             if result.get("invoice_error"):
                 extras.append(
-                    '<div class="notice notice-error" role="alert"><strong>Invoice fields were not accepted</strong>'
+                    '<div class="notice notice-error" role="alert"><strong>Invoice extraction was rejected</strong>'
                     f'<p>{_e(result["invoice_error"])}</p></div>'
                 )
             if result.get("proposal_blocked_rule"):
@@ -172,7 +176,7 @@ def _page(*, result: dict | None = None, error: str | None = None, case: dict | 
                 proposal = (
                     '<section class="approval-card" aria-labelledby="approval-heading">'
                     '<p class="eyebrow">FINAL STEP · STAFF REVIEW</p>'
-                    '<h3 id="approval-heading">Approve this proposal?</h3>'
+                    '<h3 id="approval-heading">Proposal staged · staff approval required</h3>'
                     '<p>Review the request, draft, and supporting material above. No case exists until you approve.</p>'
                     '<p class="fine-print approval-boundary"><strong>Course demo:</strong> approval is not linked to a signed-in staff identity. '
                     'Use sample data only; this button does not dispatch work or contact anyone.</p>'
@@ -203,14 +207,16 @@ def _page(*, result: dict | None = None, error: str | None = None, case: dict | 
         status_parts.append(
             '<section class="card case-card" role="status" aria-labelledby="case-heading">'
             '<div class="success-mark" aria-hidden="true">✓</div>'
-            '<p class="eyebrow">DEMO CASE CREATED</p><h2 id="case-heading">Approval recorded</h2>'
+            '<p class="eyebrow">APPROVED CASE · DEMO CASE CREATED</p><h2 id="case-heading">Approval recorded</h2>'
             '<p>The case was created locally. No external system was changed.</p>'
             '<div class="case-id-wrap"><div><span class="fine-print">Case ID · keep this private</span>'
             f'<code id="case-id-value" class="case-id">{_e(case.get("case_id"))}</code></div>'
             '<button id="copy-case-id" class="button button-secondary" type="button">Copy ID</button></div>'
             f'<p><strong>Status:</strong> {_e(case.get("status"))} · '
             f'<strong>Type:</strong> {_e(_route_label(case.get("route")))}</p>'
+            f'<p>Source sections: {_e(", ".join(source_ids) or "none")}</p>'
             f'<p class="fine-print">Created {_e(case.get("created_at"))}</p>'
+            f'<p><a class="button button-secondary" href="/case/{_e(case.get("case_id"))}">Open approved case</a></p>'
             f'<details><summary>Linked sections</summary><ul>{source_names}</ul></details>'
             '</section>'
         )

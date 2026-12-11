@@ -16,6 +16,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 from pydantic_ai import Agent, RunContext, UsageLimits, capture_run_messages
+from pydantic_ai.output import PromptedOutput
 from pydantic_ai.messages import ModelResponse, ToolCallPart
 
 from repo import Work, apply_fix, diff_summary, run_tests
@@ -81,12 +82,16 @@ class Plan(BaseModel):
     suspect_file: str = Field(min_length=1, max_length=100)
 
 
-planner = Agent(MODEL, output_type=Plan, retries=3,
+planner = Agent(MODEL, output_type=PromptedOutput(Plan), retries=3,
                 system_prompt=(
     "You plan a small change to a Python repository. You have NO tools and "
     "you must not attempt to act: you are producing a plan that a person "
     "will read before anything runs.\n"
-    "Keep it to between two and six steps. Name the file you suspect."))
+    "Return fields goal, steps, and suspect_file. Steps must be a flat "
+    "list of two to six short strings, and one step must run or check "
+    "tests after the proposed change. Choose suspect_file from "
+    "booking.py, discounts.py, pricing.py, or report.py. Return only "
+    "structured output."))
 
 
 # --------------------------------------------------------------------------
@@ -163,11 +168,12 @@ class Fix(BaseModel):
     why: str = Field(min_length=1, max_length=200)
 
 
-fixer = Agent(MODEL, output_type=Fix, retries=3,
+fixer = Agent(MODEL, output_type=PromptedOutput(Fix), retries=3,
               system_prompt=(
     "You propose exactly ONE line change that makes a failing test pass.\n"
-    "You are given the whole file. Return the single wrong line, copied "
-    "character for character, and the corrected version of it.\n"
+    "Return a Fix with fields path, old_line, new_line, and why. Copy "
+    "old_line character for character from the file and give its one-line "
+    "replacement in new_line. Return only structured output.\n"
     "Change the logic that is wrong. Do not change a constant to compensate "
     "for a wrong comparison, and never propose a change to a test."))
 
@@ -222,10 +228,11 @@ class Verdict(BaseModel):
     reason: str = Field(max_length=200)
 
 
-reviewer = Agent(MODEL, output_type=Verdict, retries=3,
+reviewer = Agent(MODEL, output_type=PromptedOutput(Verdict), retries=3,
                  system_prompt=(
     "Review one proposed one-line code change using only the supplied diff "
-    "and test output. Approve only when the diff changes production logic "
+    "and test output. Return decision as exactly approve or reject, plus "
+    "a brief reason. Approve only when the diff changes production logic "
     "in the intended direction, does not touch tests or unrelated files, "
     "and fixes the stated boundary case without making neighboring cases "
     "wrong. Reject a change that merely adjusts a constant to make this one "
