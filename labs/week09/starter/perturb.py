@@ -16,7 +16,7 @@ from __future__ import annotations
 import io
 from pathlib import Path
 
-from PIL import Image, ImageFilter
+from PIL import Image, ImageFilter, ImageOps
 
 # The sweep the lab ships a fixture for. Ordered from gentlest to harshest,
 # which is the order a curve wants to be read in.
@@ -34,7 +34,8 @@ def apply_variant(source: str | Path, variant: str) -> Image.Image:
     enough to sit through. A full size blurred page makes this model think
     for minutes, which is a finding in itself and a bad lab exercise.
     """
-    img = Image.open(source).convert("RGB")
+    with Image.open(source) as opened:
+        img = ImageOps.exif_transpose(opened).convert("RGB")
     for step in variant.split("+"):
         img = _one(img, step.strip())
     return img

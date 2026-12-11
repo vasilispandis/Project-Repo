@@ -39,11 +39,31 @@ Use `python -m app.evaluate --embeddings` for a separate run against the install
 
 Run `python labs/week10/starter/01_free.py --week 9` to inspect the live and replay traces separately. With the local Llama model installed, repeat the fixed-label judge calibration using `python -m labs.week10.starter.03_cross_family --output judge-rehearsal.json`.
 
+For Week 9's team-photographed invoice, write or print a fictional invoice and photograph the paper. Keep real identities and account details out of the image. Save the independently transcribed `net_amount`, `vat_amount`, and `total_amount` as numeric values in a JSON object. The three amounts are used for scoring after extraction. Run the six-variant sweep with Pillow and `qwen3-vl:4b` installed:
+
+```powershell
+$env:OLLAMA_URL = 'http://127.0.0.1:11434'
+python labs/week09/starter/02_break.py --photo invoice.jpg --truth truth.json --output artifacts/week09_team_photo_live.json
+```
+
+Use the port your Ollama server is actually listening on. The report records the photo hash, conditions, parsed amounts, and per-variant verdicts. In the results, `WRONG` means at least one wrong amount passed every check. Read `call_failures` to identify transport and decoding failures separately from wrong amounts.
+
+The team fixture `INV-015-LU` and its checked ground truth are in [the Week 9 images](labs/week09/images/team). For a machine where the default thinking calls run too slowly, `--no-think`, `--max-output-tokens`, and `--timeout-seconds` record the changed conditions in the result. The photo sweep saves each completed condition to the requested output file.
+
+Reproduce the team photo's bounded CPU run from the project root:
+
+```powershell
+$env:OLLAMA_URL = 'http://127.0.0.1:11434'
+python labs/week09/starter/02_break.py --photo labs/week09/images/team/INV-015-LU-photo.png --truth labs/week09/images/team/INV-015-LU-ground-truth.json --output week09-recheck.json --no-think --max-output-tokens 256 --timeout-seconds 400
+```
+
+For a separate local OCR comparison, install `rapidocr-onnxruntime==1.4.4` and use the same photo and truth files with `python labs/week09/starter/04_photo_ocr.py --photo invoice.png --truth truth.json --output week09_ocr.json`. This baseline relies on the invoice's printed labels and row layout.
+
 ## Course integration status
 
-The official Project Spine and supplied Week 1–12 lab materials are included; the Week 11 reference solution and local SQLite run databases are excluded from Git. Lab code and the integrated app are present, but implementation is not the same as completing every practical or producing the required evidence. Live local results now cover Weeks 1–4, 6–7, and part of Week 9; Week 10 has a live local judge run; Weeks 8, 11, and 12 have deterministic evidence. Week 9's full degradation and architecture tables are course-fixture replay, not live local measurements. Week 4's live prompt defenses all failed against the injected notice-board text, so the project does not treat prompt wording as a security gate. Read `DECISIONS.md` and `ROADMAP.md` before relying on any result: each number must be interpreted as a live local run, a course-fixture replay, or a deterministic simulation.
+The repository includes the official Project Spine, the supplied Week 1–12 materials, and the integrated app. `DECISIONS.md` distinguishes live local runs, course-fixture replays, and deterministic simulations. The Week 11 reference solution and local SQLite run databases are excluded from Git.
 
-The December 5 course endpoint had `qwen3:4b-instruct`, `qwen2.5:7b`, `nomic-embed-text`, and `qwen3-vl:4b`. Week 9 has a live clean-image extraction and a separate course-fixture replay for the full degradation and architecture tables. The live clean run had two false alarms and no undetected wrong amount across five supplied synthetic images. A team-photographed synthetic invoice and its live degradation run are still open. The GitHub repository is public and the Moodle submission will reference a specific commit.
+Week 9 includes a live clean run on five supplied images, a separate course-fixture replay for their degradation and architecture tables, and a live six-variant sweep on the team's own photo. The team photo run produced three correct results and three refusals. [Live Week 9 photo results](artifacts/week09_team_photo_live.json) · [Local OCR comparison](artifacts/week09_team_photo_ocr.json)
 
 Each team member writes their own report about the work they personally contributed and can defend. See the [individual report template](reports/INDIVIDUAL_REPORT_TEMPLATE.md) and the AI-use declaration in [DECISIONS.md](DECISIONS.md).
 

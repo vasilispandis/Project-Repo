@@ -7,7 +7,7 @@ import math
 import re
 from pathlib import Path
 
-from .config import CORPUS_DIR, INDEX_PATH
+from .config import CORPUS_DIR, EMBED_MODEL, INDEX_PATH, OLLAMA_URL
 from .llm import embed_many, ModelUnavailable
 
 _chunks: list[dict] | None = None
@@ -61,7 +61,13 @@ def load_chunks() -> list[dict]:
 
 
 def _fingerprint(chunks: list[dict]) -> str:
-    return hashlib.sha256("\n".join(x["id"] + x["text"] for x in chunks).encode()).hexdigest()
+    inputs = {
+        "model": EMBED_MODEL,
+        "endpoint": OLLAMA_URL,
+        "chunks": chunks,
+    }
+    encoded = json.dumps(inputs, sort_keys=True, ensure_ascii=False).encode("utf-8")
+    return hashlib.sha256(encoded).hexdigest()
 
 
 def _load_vectors(chunks: list[dict]) -> bool:
@@ -88,6 +94,8 @@ def _load_vectors(chunks: list[dict]) -> bool:
 
 
 def _cosine(left: list[float], right: list[float]) -> float:
+    if len(left) != len(right):
+        raise ValueError("Embedding vector dimensions differ.")
     dot = sum(a * b for a, b in zip(left, right))
     norm_l = math.sqrt(sum(a * a for a in left))
     norm_r = math.sqrt(sum(b * b for b in right))

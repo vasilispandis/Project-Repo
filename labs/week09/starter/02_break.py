@@ -14,7 +14,9 @@ It is about six minutes. Everything here replays instantly with --replay.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
+import math
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -23,53 +25,61 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "project_spine"))
 
 from checks import ALL_FIELDS, GROUPS, classify, run_checks, tally  # noqa: E402
 from perturb import SWEEP, describe  # noqa: E402
-from vision import MODEL as VISION_MODEL, Fixture, find_fixture, read_group  # noqa: E402
+from vision import MODEL as VISION_MODEL, TIMEOUT_S, Fixture, find_fixture, read_group  # noqa: E402
 
 from project.trace import write_json  # noqa: E402
 
 IMAGES = Path(__file__).resolve().parent.parent / "images"
 DOCS = ["INV-001", "INV-002", "INV-003", "INV-004", "INV-005"]
+AMOUNTS = ("net_amount", "vat_amount", "total_amount")
 SHORT = {"correct": "ok", "WRONG": "WRONG", "caught": "caught",
          "refused": "refuse", "false_alarm": "alarm"}
 
 
 def truth_for(doc: str) -> dict:
-    data = json.loads((IMAGES / "ground_truth.json").read_text())
+    data = json.loads((IMAGES / "ground_truth.json").read_text(encoding="utf-8"))
     return next(r for r in data["documents"] if r["document_id"] == doc)
 
 
-def read_doc(doc: str, variant: str, groups: dict, replay) -> tuple[dict, list]:
+def read_doc(image: Path, variant: str, groups: dict, replay, **options) -> tuple[dict, list]:
     fields: dict[str, str | None] = {}
     results = []
     for group, group_fields in groups.items():
-        res = read_group(IMAGES / f"{doc}.png", group, group_fields,
-                         variant=variant, replay=replay)
+        res = read_group(image, group, group_fields,
+                         variant=variant, replay=replay, **options)
         results.append(res)
         fields.update(res.fields if res.ok
                       else {f: None for f in group_fields})
     return fields, results
 
 
-def sweep(replay) -> dict:
+def sweep(replay, documents: list[tuple[Path, dict]], *, checkpoint=None, **options) -> dict:
     print("DEGRADATION SWEEP, scored on all three amounts\n")
-    print(f"{'variant':<20}" + "".join(f"{d[-3:]:>9}" for d in DOCS)
+    print(f"{'variant':<20}" + "".join(f"{image.stem[-8:]:>9}" for image, _ in documents)
           + "     WRONG")
     print("-" * 82)
     table = {}
     for variant in SWEEP:
         rows, cells = [], []
-        for doc in DOCS:
-            fields, _ = read_doc(doc, variant, GROUPS, replay)
+        for image, truth in documents:
+            fields, results = read_doc(image, variant, GROUPS, replay, **options)
             report = run_checks(fields)
-            outcome = classify(truth_for(doc), report)
-            rows.append({"doc": doc, "outcome": outcome,
+            outcome = classify(truth, report)
+            rows.append({"doc": image.stem, "outcome": outcome,
                          "parsed": report.parsed,
-                         "checks_fired": report.fired})
+                         "checks_fired": report.fired,
+                         "call_failures": [res.failure for res in results if res.failure],
+                         "fields": fields,
+                         "elapsed_s": round(sum(res.elapsed_s for res in results), 3),
+                         "prompt_tokens": sum(res.prompt_tokens for res in results),
+                         "output_tokens": sum(res.output_tokens for res in results)})
             cells.append(outcome)
         counts = tally(rows)
         table[variant] = {"rows": rows, "tally": counts}
+        if checkpoint is not None:
+            checkpoint(table)
         print(f"{variant:<20}" + "".join(f"{SHORT[c]:>9}" for c in cells)
-              + f"{counts['WRONG']:>10}")
+              + f"{counts['WRONG']:>10}", flush=True)
 
     print("\n  Read the WRONG column first. It is the count of extractions")
     print("  that were incorrect AND passed every check, which is the only")
@@ -89,7 +99,7 @@ def naive(replay) -> dict:
     rows = []
     for doc in DOCS:
         truth = truth_for(doc)
-        g_fields, g_res = read_doc(doc, "clean", GROUPS, replay)
+        g_fields, g_res = read_doc(IMAGES / f"{doc}.png", "clean", GROUPS, replay)
         g_out = classify(truth, run_checks(g_fields))
         n_res = read_group(IMAGES / f"{doc}.png", "naive", ALL_FIELDS,
                            variant="clean", replay=replay)
@@ -127,7 +137,41 @@ def main() -> int:
     ap.add_argument("--replay", action="store_true")
     ap.add_argument("--sweep", action="store_true")
     ap.add_argument("--naive", action="store_true")
+    ap.add_argument("--photo", type=Path, help="A team-photographed synthetic invoice for a live sweep.")
+    ap.add_argument("--truth", type=Path, help="JSON with the three manually transcribed invoice amounts.")
+    ap.add_argument("--output", type=Path, help="Write the run to this file instead of the default artifacts.")
+    ap.add_argument("--no-think", action="store_true", help="Suppress model thinking in a live photo sweep.")
+    ap.add_argument("--max-output-tokens", type=int, help="Bound a live photo call's output length.")
+    ap.add_argument("--timeout-seconds", type=int, help="Set the per-call timeout for a live photo sweep.")
     args = ap.parse_args()
+    options = {}
+    if args.no_think:
+        options["think"] = False
+    if args.max_output_tokens is not None:
+        if args.max_output_tokens < 1:
+            ap.error("--max-output-tokens must be positive.")
+        options["max_output_tokens"] = args.max_output_tokens
+    if args.timeout_seconds is not None:
+        if args.timeout_seconds < 1:
+            ap.error("--timeout-seconds must be positive.")
+        options["timeout_s"] = args.timeout_seconds
+    if args.photo:
+        if args.replay or args.naive or not args.truth or not args.output:
+            ap.error("--photo requires --truth and --output and runs a live sweep only.")
+        try:
+            truth = json.loads(args.truth.read_text(encoding="utf-8"))
+            if not isinstance(truth, dict) or any(type(truth.get(key)) not in (int, float)
+                    or not math.isfinite(truth[key]) or truth[key] < 0 for key in AMOUNTS):
+                raise ValueError(f"Expected nonnegative numeric values for {', '.join(AMOUNTS)}.")
+            photo_hash = hashlib.sha256(args.photo.read_bytes()).hexdigest()
+        except (OSError, ValueError, OverflowError) as exc:
+            ap.error(str(exc))
+        documents = [(args.photo, {key: truth[key] for key in AMOUNTS})]
+        args.sweep = True
+    else:
+        if args.truth or options:
+            ap.error("--truth and model overrides require --photo.")
+        documents = [(IMAGES / f"{doc}.png", truth_for(doc)) for doc in DOCS]
     if not (args.sweep or args.naive):
         args.sweep = args.naive = True
 
@@ -141,16 +185,42 @@ def main() -> int:
     out: dict = {
         "source": source,
         "model": VISION_MODEL,
+        "temperature": 0.0,
         "recorded_at": datetime.now(timezone.utc).isoformat(),
         "wall_clock_is_live_measurement": not bool(replay),
         "variants": {v: describe(v) for v in SWEEP},
     }
+    if args.photo:
+        out["variants"]["clean"] = "provided photograph, no additional degradation"
+        out["input"] = {"image": args.photo.name, "sha256": photo_hash, "ground_truth": documents[0][1]}
+        out["call_settings"] = {"think": options.get("think"),
+                                "max_output_tokens": options.get("max_output_tokens"),
+                                "timeout_seconds": options.get("timeout_s", TIMEOUT_S)}
     if args.sweep:
-        out["sweep"] = sweep(replay)
+        if args.photo:
+            def checkpoint(table):
+                write_json(args.output.resolve(), {**out, "complete": False, "sweep": table})
+
+            out["sweep"] = sweep(replay, documents, checkpoint=checkpoint, **options)
+            out["complete"] = True
+        else:
+            out["sweep"] = sweep(replay, documents)
+    if args.photo:
+        failures = [failure for variant in out["sweep"].values()
+                    for failure in variant["rows"][0]["call_failures"]]
+        transport_failures = sum(failure.startswith("request_failed:") for failure in failures)
+        out["model_calls"] = {"attempted": len(SWEEP) * len(GROUPS),
+                              "transport_failures": transport_failures}
     if args.naive:
         out["architecture"] = naive(replay)
-    write_json(f"artifacts/week09_break_{suffix}.json", out)
-    write_json("artifacts/week09_break.json", out)
+    if args.output:
+        write_json(args.output.resolve(), out)
+    else:
+        write_json(f"artifacts/week09_break_{suffix}.json", out)
+        write_json("artifacts/week09_break.json", out)
+    if args.photo and transport_failures == out["model_calls"]["attempted"]:
+        print("No model call succeeded. Check the Ollama endpoint and installed vision model.", file=sys.stderr)
+        return 1
     return 0
 
 

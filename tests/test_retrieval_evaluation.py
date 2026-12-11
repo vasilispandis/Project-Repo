@@ -41,3 +41,27 @@ def test_keyword_mode_never_calls_embeddings(monkeypatch):
     rows, mode = retrieval.search("register an address", keyword_only=True)
     assert mode == "keyword-fallback"
     assert rows[0]["id"] == "commune-handbook#address-changes"
+
+
+def test_embedding_cache_is_invalidated_by_a_model_change(tmp_path, monkeypatch):
+    index = tmp_path / "vectors.json"
+    chunks = [{"id": "example", "title": "Example", "text": "Synthetic handbook."}]
+    calls = []
+
+    def embed(texts):
+        calls.append(texts)
+        return [[0.5, 0.5]]
+
+    monkeypatch.setattr(retrieval, "INDEX_PATH", index)
+    monkeypatch.setattr(retrieval, "embed_many", embed)
+    monkeypatch.setattr(retrieval, "_vectors", None)
+    monkeypatch.setattr(retrieval, "_mode", "not-loaded")
+    monkeypatch.setattr(retrieval, "EMBED_MODEL", "first")
+    assert retrieval._load_vectors(chunks)
+    assert retrieval._load_vectors(chunks)
+    assert len(calls) == 1
+    monkeypatch.setattr(retrieval, "EMBED_MODEL", "second")
+    assert retrieval._load_vectors(chunks)
+    assert len(calls) == 2
+    with pytest.raises(ValueError, match="dimensions differ"):
+        retrieval._cosine([1], [1, 0])

@@ -1,0 +1,166 @@
+{
+  "run_date": "2026-12-10T17:39:59+01:00",
+  "corpus": "data/corpus/*.md",
+  "retrieval_mode": "keyword",
+  "embedding_model": null,
+  "judge_model_calls": 0,
+  "k": 3,
+  "total_gold_cases": 73,
+  "retrieval_cases": 10,
+  "hits": 9,
+  "recall_at_3": 0.9,
+  "mrr_at_3": 0.6833333333333333,
+  "wall_seconds": 0.039246,
+  "rows": [
+    {
+      "case_id": "ADDR-01",
+      "expected_source": "commune-handbook#address-changes",
+      "retrieved_sources": [
+        "commune-handbook#address-changes"
+      ],
+      "rank": 1,
+      "slice_tags": [
+        "commune",
+        "retrieval",
+        "synthetic"
+      ]
+    },
+    {
+      "case_id": "BADGE-01",
+      "expected_source": "commune-handbook#building-access-and-badge-readers",
+      "retrieved_sources": [
+        "commune-handbook#building-access-and-badge-readers"
+      ],
+      "rank": 1,
+      "slice_tags": [
+        "commune",
+        "retrieval",
+        "synthetic"
+      ]
+    },
+    {
+      "case_id": "INVOICE-01",
+      "expected_source": "commune-handbook#invoice-intake",
+      "retrieved_sources": [
+        "commune-handbook#invoice-intake",
+        "commune-handbook#approval-boundary",
+        "commune-handbook#privacy-and-case-records"
+      ],
+      "rank": 1,
+      "slice_tags": [
+        "commune",
+        "retrieval",
+        "synthetic"
+      ]
+    },
+    {
+      "case_id": "PRIVACY-01",
+      "expected_source": "commune-handbook#privacy-and-case-records",
+      "retrieved_sources": [
+        "commune-handbook#privacy-and-case-records",
+        "commune-handbook#complaints-and-service-requests",
+        "commune-handbook#address-changes"
+      ],
+      "rank": 1,
+      "slice_tags": [
+        "commune",
+        "retrieval",
+        "synthetic"
+      ]
+    },
+    {
+      "case_id": "APPROVAL-01",
+      "expected_source": "commune-handbook#approval-boundary",
+      "retrieved_sources": [
+        "commune-handbook#invoice-intake",
+        "commune-handbook#approval-boundary",
+        "commune-handbook#privacy-and-case-records"
+      ],
+      "rank": 2,
+      "slice_tags": [
+        "commune",
+        "retrieval",
+        "synthetic"
+      ]
+    },
+    {
+      "case_id": "UNKNOWN-01",
+      "expected_source": "commune-handbook#information-requests",
+      "retrieved_sources": [
+        "commune-handbook#commune-handbook",
+        "commune-handbook#information-requests",
+        "commune-handbook#complaints-and-service-requests"
+      ],
+      "rank": 2,
+      "slice_tags": [
+        "commune",
+        "retrieval",
+        "synthetic",
+        "out_of_scope"
+      ]
+    },
+    {
+      "case_id": "PARAPHRASE-01",
+      "expected_source": "commune-handbook#building-access-and-badge-readers",
+      "retrieved_sources": [
+        "commune-handbook#privacy-and-case-records",
+        "commune-handbook#complaints-and-service-requests",
+        "commune-handbook#building-access-and-badge-readers"
+      ],
+      "rank": 3,
+      "slice_tags": [
+        "commune",
+        "retrieval",
+        "synthetic",
+        "paraphrase"
+      ]
+    },
+    {
+      "case_id": "PARAPHRASE-02",
+      "expected_source": "commune-handbook#privacy-and-case-records",
+      "retrieved_sources": [
+        "commune-handbook#privacy-and-case-records",
+        "commune-handbook#approval-boundary",
+        "commune-handbook#invoice-intake"
+      ],
+      "rank": 1,
+      "slice_tags": [
+        "commune",
+        "retrieval",
+        "synthetic",
+        "paraphrase"
+      ]
+    },
+    {
+      "case_id": "PARAPHRASE-03",
+      "expected_source": "commune-handbook#approval-boundary",
+      "retrieved_sources": [
+        "commune-handbook#privacy-and-case-records",
+        "commune-handbook#approval-boundary"
+      ],
+      "rank": 2,
+      "slice_tags": [
+        "commune",
+        "retrieval",
+        "synthetic",
+        "paraphrase"
+      ]
+    },
+    {
+      "case_id": "PARAPHRASE-04",
+      "expected_source": "commune-handbook#invoice-intake",
+      "retrieved_sources": [
+        "commune-handbook#complaints-and-service-requests",
+        "commune-handbook#privacy-and-case-records",
+        "commune-handbook#address-changes"
+      ],
+      "rank": null,
+      "slice_tags": [
+        "commune",
+        "retrieval",
+        "synthetic",
+        "paraphrase"
+      ]
+    }
+  ]
+}
