@@ -2,10 +2,11 @@ import json
 import re
 import sqlite3
 from contextlib import closing
+from pathlib import Path
 from threading import Thread
 from urllib.error import HTTPError
 from urllib.parse import urlencode
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
 
 import pytest
 
@@ -27,10 +28,10 @@ def desk(tmp_path, monkeypatch):
         worker = Thread(target=httpd.serve_forever)
         worker.start()
 
-        def request(path, fields=None):
-            data = None if fields is None else urlencode(fields).encode()
+        def request(path, fields=None, *, body=None, headers=None):
+            data = urlencode(fields).encode() if fields is not None else body
             try:
-                response = urlopen(origin + path, data=data, timeout=5)
+                response = urlopen(Request(origin + path, data=data, headers=headers or {}), timeout=5)
             except HTTPError as exc:
                 response = exc
             with response:
@@ -92,3 +93,44 @@ def test_http_empty_request_rejected_without_staging(desk, monkeypatch):
     assert trace.trace_id in page
     assert guard.fired and guard.action == "block" and guard.rule == "empty_input"
     assert trace.outcome == "blocked"
+
+
+@pytest.mark.parametrize("total, can_stage", [("140.40", True), ("150.40", False)])
+def test_http_photographed_invoice_checks_gate_case_staging(desk, monkeypatch, total, can_stage):
+    request, artifacts = desk
+    photo = Path(__file__).resolve().parents[1] / "labs/week09/images/team/INV-015-LU-photo.png"
+    image_data = photo.read_bytes()
+
+    def recorded_model(_system, _user, *, image=None, json_mode=False):
+        answer = "Staff should review the invoice. [DOC:commune-handbook#invoice-intake]"
+        if image is not None:
+            assert json_mode and image == image_data
+            answer = json.dumps({"supplier": "Demo Office Supplies", "invoice_number": "INV-015-LU",
+                                 "invoice_date": "2026-12-11", "subtotal": "120.00", "tax": "20.40",
+                                 "total": total, "purchase_order": ""})
+        return {"text": answer, "model": "stub", "prompt_tokens": 30, "completion_tokens": 8}
+
+    monkeypatch.setattr(pipeline, "chat", recorded_model)
+    boundary = b"validation-form"
+    body = b"\r\n".join((
+        b"--" + boundary, b'Content-Disposition: form-data; name="stage"', b"", b"yes",
+        b"--" + boundary, b'Content-Disposition: form-data; name="invoice"; filename="invoice.png"',
+        b"Content-Type: image/png", b"", image_data, b"--" + boundary + b"--", b"",
+    ))
+    status, page = request("/request", body=body,
+                           headers={"Content-Type": "multipart/form-data; boundary=validation-form"})
+    assert status == 200
+    assert ("Proposal staged" in page) is can_stage
+    trace = Trace.model_validate_json((artifacts / "traces.jsonl").read_text(encoding="utf-8"))
+    assert trace.notes["proposal_staged"] is can_stage
+    if can_stage:
+        with closing(sqlite3.connect(store.DB_PATH)) as db:
+            assert db.execute("SELECT status FROM proposals").fetchall() == [("pending",)]
+            assert db.execute("SELECT count(*) FROM cases").fetchone() == (0,)
+    else:
+        assert "Invoice extraction was rejected" in page
+        assert not store.DB_PATH.exists()
+        events = [GuardEvent.model_validate_json(line) for line in
+                  (artifacts / "guard_events.jsonl").read_text(encoding="utf-8").splitlines()]
+        assert any(event.rule == "invalid_invoice_before_action" and event.action == "block"
+                   for event in events)

@@ -11,7 +11,7 @@ Status as of 11 December 2026. Earlier evidence keeps its original run condition
 - The Project Spine, supplied Week 1–12 materials (except the Week 11 reference solution, excluded from Git), and the integrated app are present.
 - The app has a CLI and local web entry point. Its traces and guard events use the course contracts. The handbook and cases are synthetic.
 - Ollama models for text, embeddings, and vision are installed on the D: course endpoint.
-- Weeks 1–4, 6–7, and part of Week 9 now have live local evidence; Weeks 8, 11, and 12 have deterministic local evidence; Week 10 has a live local GEval run against the twelve supplied hand labels. Week 9's full degradation table remains a course-fixture replay.
+- Weeks 1–4 and 6–7 have live local evidence. Weeks 8, 11, and 12 have deterministic local evidence. Week 10 has a live local GEval run on the twelve supplied labels. Week 9 has a live clean extraction for the supplied invoices, a fixture replay of their full degradation table, and a [live six-condition sweep](artifacts/week09_team_photo_live.json) of the [team-photographed invoice](labs/week09/images/team).
 - `project.verify` and the Week 10–12 tests have passed in this working session.
 - `DECISIONS.md` records measured values and their limits. `artifacts/trace_provenance.json` explains which older trace rows came from replay, simulation, or the app.
 
@@ -21,11 +21,10 @@ These are shared project files and coding assistance; they do not prove which hu
 
 1. **Rehearse the app walkthrough together.** The automated December 9 HTTP run staged a proposal, checked that it had created zero cases, approved it, and looked up the resulting case. Repeating approval kept exactly one case. [Rehearsal record](artifacts/app_approval_rehearsal.json) and [showcase notes](reports/SHOWCASE.md).
 2. **Finish local evidence for Weeks 1–7.** Weeks 2–4 have local model runs. The Week 4 prompt defenses stopped 0/8 test cases, which supports the independent code and human gates for actions. Week 6's live two-server and protocol runs are present, but the memory-off/on token and turn comparison, handle authorization, and expiry policy remain open. Week 7's live retrieval result and gold-note correction are present; the Q05 chunk-size question has not been swept.
-3. **Complete Week 9's vision comparison.** The [team-photographed invoice and ground truth](labs/week09/images/team) are included. The supplied invoice images have a live clean extraction and a recorded INV-005 model decision. Their full degradation table remains a fixture replay. Report the team photo's six live conditions separately.
-4. **Review the security material.** Check the [one-page assessment](reports/WEEK12_RED_TEAM.md) and review the two AI-drafted Week 12 cases and each residual acceptance. Keep the offline lab grid distinct from the integrated app evidence.
-5. **Complete the Week 5 comparison.** The first local baseline did not finish after 18 model responses. One later budgeted trial per architecture is already available in [live results](artifacts/week05_architectures_live.json). All three trials ended without a green test run. Further trials and the separate refactoring task remain open.
-6. **Write individual reports.** You and your cousin must describe only your own contributions and a run each of you can reproduce. The shared template is in `reports/INDIVIDUAL_REPORT_TEMPLATE.md`.
-7. **Freeze the report and code.** `DECISIONS.md` now includes Week 13. Run the official Week 14 checker in strict mode when the Moodle package is available. The [Week 14 section](https://moodle.uni.lu/course/section.php?id=116920) showed the practical schedule on December 9, with no starter download visible.
+3. **Review the security material.** Check the [one-page assessment](reports/WEEK12_RED_TEAM.md) and review the two AI-drafted Week 12 cases and each residual acceptance. Keep the offline lab grid distinct from the integrated app evidence.
+4. **Complete the Week 5 comparison.** The first local baseline did not finish after 18 model responses. One later budgeted trial per architecture is already available in [live results](artifacts/week05_architectures_live.json). All three trials ended without a green test run. Further trials and the separate refactoring task remain open.
+5. **Write individual reports.** You and your cousin must describe only your own contributions and a run each of you can reproduce. The shared template is in `reports/INDIVIDUAL_REPORT_TEMPLATE.md`.
+6. **Freeze the report and code.** `DECISIONS.md` now includes Week 13. Run the official Week 14 checker in strict mode when the Moodle package is available. The [Week 14 section](https://moodle.uni.lu/course/section.php?id=116920) showed the practical schedule on December 10, with no starter download visible.
 
 ## Suggested division of work
 
