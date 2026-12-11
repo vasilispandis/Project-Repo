@@ -188,7 +188,41 @@ class WebFormTests(unittest.TestCase):
     def test_request_form_exposes_optional_case_memory_handle(self) -> None:
         page = server._page().decode("utf-8")
         self.assertIn('name="case_handle"', page)
-        self.assertIn("stores only status, route, and linked handbook sections", page)
+        self.assertIn("Loads only the saved status, request type, and linked reference sections.", page)
+        self.assertIn("no staff sign-in", page)
+
+    def test_workspace_uses_neutral_brand_and_shows_honest_wait_state(self) -> None:
+        page = server._page().decode("utf-8")
+        self.assertIn("Service Desk Assistant", page)
+        self.assertNotIn("town-hall", page.lower())
+        self.assertNotIn("communedesk", page.lower())
+        self.assertIn('id="processing" class="processing" role="status"', page)
+        self.assertIn("The first request may take longer while the model loads.", page)
+        self.assertIn("Use a realistic example with personal details removed.", page)
+
+    def test_result_keeps_human_approval_with_review_and_numbers_citations(self) -> None:
+        page = server._page(result={
+            "trace_id": "test-trace",
+            "route": "service_request",
+            "answer": "Record the building and entrance [DOC:handbook#access].",
+            "sources": [{
+                "id": "handbook#access",
+                "title": "Building access",
+                "text": "Record the building and entrance.",
+            }],
+            "proposal_id": "test-proposal",
+            "elapsed_seconds": 1.25,
+            "tokens": {"prompt": 10, "completion": 8},
+            "models": ["test-model"],
+            "retrieval_mode": "fixture",
+        }).decode("utf-8")
+        self.assertIn('href="#evidence-1"', page)
+        self.assertIn('<strong>Building access</strong>', page)
+        self.assertIn("Completed in 1.25 s", page)
+        self.assertIn('id="approval-form"', page)
+        self.assertIn("approval is not linked to a signed-in staff identity", page)
+        self.assertIn("Approve and create demo case", page)
+        self.assertNotIn("[DOC:handbook#access]", page)
 
 
 class LocalModelTests(unittest.TestCase):

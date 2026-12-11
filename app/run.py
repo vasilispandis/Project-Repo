@@ -13,7 +13,7 @@ from project.contracts import GoldSet
 
 
 def _stages() -> int:
-    print("CommuneDesk pipeline stages (local prototype)")
+    print("Service Desk Assistant pipeline stages (local prototype)")
     for name, state in (
         ("Input size / empty check", "implemented; blocks invalid input"),
         ("Instruction marker scan", "implemented; flags, does not prove safety"),

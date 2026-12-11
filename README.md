@@ -1,10 +1,10 @@
-# CommuneDesk (Project-Repo)
+# Service Desk Assistant (Project-Repo)
 
 Project Repository for group 15.
 
-CommuneDesk is a local-first prototype for a fictional town-hall service desk. A staff member can submit a resident message or invoice image, retrieve relevant handbook sections, check extracted invoice arithmetic, and stage a case for human approval.
+This is a local-first prototype for a staff-facing request review workflow. A staff member can enter a request or invoice image, retrieve relevant course sample guidance, check extracted invoice arithmetic, and stage a case for a separate human approval step.
 
-The course labs use fictional commune data. The included handbook is synthetic and must not be treated as real Luxembourg policy. The app talks only to a local Ollama server; it does not send requests to a hosted model service.
+The included handbook and examples are course sample material, not official policy. The app talks only to a local Ollama server; it does not send requests to a hosted model service.
 
 ## What is here
 
@@ -65,4 +65,4 @@ The human team is you and your cousin. Each person must write their own report f
 
 ## Safety and scope
 
-This prototype stages proposals; it never sends email, changes a real resident record, pays an invoice, or contacts a municipality. Invoice arithmetic is checked in code. The local demo has no multi-user authentication, so do not put real resident or financial data in it.
+This prototype stages proposals; it never sends email, changes a real record, pays an invoice, or contacts an external organization. Invoice arithmetic is checked in code. The local demo has no staff sign-in or multi-user authentication, so do not put real personal or financial data in it.
