@@ -139,13 +139,15 @@ def guard(content: str, thinking: str, done_reason: str,
 def read_group(image_path: Path, group: str, fields: list[str],
                variant: str = "clean", replay: "Fixture | None" = None,
                record: "Fixture | None" = None,
-               system: str | None = None, prompt: str | None = None
+               system: str | None = None, prompt: str | None = None, *,
+               think: bool | None = None, max_output_tokens: int | None = None,
+               timeout_s: float = TIMEOUT_S,
                ) -> VisionResult:
     """Read one group of fields from one image.
 
-    Note what is NOT passed: `think`. Leaving thinking on is what makes this
-    model read correctly, and passing `think=False` returns blanks. That is
-    measured, not assumed.
+    The default leaves thinking to the model. The lab records blank responses
+    under some no-thinking conditions. Explicit overrides are available for
+    a separately recorded live experiment.
     """
     doc = image_path.stem
     if replay is not None:
@@ -166,12 +168,16 @@ def read_group(image_path: Path, group: str, fields: list[str],
              "images": [encode(image_path, variant)]},
         ],
     }
+    if think is not None:
+        payload["think"] = think
+    if max_output_tokens is not None:
+        payload["options"]["num_predict"] = max_output_tokens
     started = time.perf_counter()
     try:
         request = urllib.request.Request(
             ENDPOINT, data=json.dumps(payload).encode("utf-8"),
             headers={"Content-Type": "application/json"}, method="POST")
-        with urllib.request.urlopen(request, timeout=TIMEOUT_S) as response:
+        with urllib.request.urlopen(request, timeout=timeout_s) as response:
             data = json.loads(response.read().decode("utf-8"))
         message = data.get("message") or {}
         content = message.get("content") or ""

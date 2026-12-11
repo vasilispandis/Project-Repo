@@ -123,8 +123,9 @@ def test_photo_sweep_uses_all_variants_and_manual_truth(tmp_path, monkeypatch):
     output = tmp_path / "sweep.json"
     calls = []
 
-    def fake_read_group(image, group, fields, *, variant, replay):
+    def fake_read_group(image, group, fields, *, variant, replay, **options):
         assert image == photo and replay is None
+        assert options == {"think": False, "max_output_tokens": 256, "timeout_s": 400}
         calls.append((group, variant))
         values = {**{key: str(value) for key, value in amounts.items()},
                   "invoice_number": "INV-015-LU", "currency": "EUR", "purchase_order": None}
@@ -134,13 +135,16 @@ def test_photo_sweep_uses_all_variants_and_manual_truth(tmp_path, monkeypatch):
     script = STARTER / "02_break.py"
     monkeypatch.setattr(vision, "read_group", fake_read_group)
     monkeypatch.setattr(sys, "argv", [str(script), "--photo", str(photo), "--truth", str(truth),
-                                     "--output", str(output)])
+                                     "--output", str(output), "--no-think", "--max-output-tokens",
+                                     "256", "--timeout-seconds", "400"])
     with pytest.raises(SystemExit) as result:
         runpy.run_path(str(script), run_name="__main__")
 
     report = json.loads(output.read_text(encoding="utf-8"))
     assert result.value.code == 0
+    assert report["complete"] is True
     assert report["input"]["ground_truth"] == amounts
+    assert report["call_settings"] == {"think": False, "max_output_tokens": 256, "timeout_seconds": 400}
     assert report["model_calls"] == {"attempted": 12, "transport_failures": 0}
     assert len(report["sweep"]) == 6 and len(calls) == 12
     assert all(variant["tally"]["correct"] == 1 for variant in report["sweep"].values())

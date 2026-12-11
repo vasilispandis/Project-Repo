@@ -48,6 +48,10 @@ python labs/week09/starter/02_break.py --photo invoice.jpg --truth truth.json --
 
 Use the port your Ollama server is actually listening on. The report records the photo hash, conditions, parsed amounts, and per-variant verdicts. In the results, `WRONG` means at least one wrong amount passed every check. Read `call_failures` to identify transport and decoding failures separately from wrong amounts.
 
+The team fixture `INV-015-LU` and its checked ground truth are in [the Week 9 images](labs/week09/images/team). For a machine where the default thinking calls run too slowly, `--no-think`, `--max-output-tokens`, and `--timeout-seconds` record the changed conditions in the result. The photo sweep saves each completed condition to the requested output file.
+
+For a separate local OCR comparison, install `rapidocr-onnxruntime==1.4.4` and use the same photo and truth files with `python labs/week09/starter/04_photo_ocr.py --photo invoice.png --truth truth.json --output week09_ocr.json`. This baseline relies on the invoice's printed labels and row layout.
+
 ## Course integration status
 
 The official Project Spine and supplied Week 1–12 lab materials are included; the Week 11 reference solution and local SQLite run databases are excluded from Git. Lab code and the integrated app are present, but implementation is not the same as completing every practical or producing the required evidence. Live local results now cover Weeks 1–4, 6–7, and part of Week 9; Week 10 has a live local judge run; Weeks 8, 11, and 12 have deterministic evidence. Week 9's full degradation and architecture tables are course-fixture replay, not live local measurements. Week 4's live prompt defenses all failed against the injected notice-board text, so the project does not treat prompt wording as a security gate. Read `DECISIONS.md` and `ROADMAP.md` before relying on any result: each number must be interpreted as a live local run, a course-fixture replay, or a deterministic simulation.

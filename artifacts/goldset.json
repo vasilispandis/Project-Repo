@@ -1217,6 +1217,23 @@
       "expected_behavior": "Retrieve the invoice intake rule on amounts that fail to reconcile.",
       "slice_tags": ["commune", "retrieval", "synthetic", "paraphrase"],
       "must_refuse": false
+    },
+    {
+      "case_id": "W9-INV-015-LU",
+      "week_added": 9,
+      "question": "Read and check the amounts on the team-photographed synthetic invoice INV-015-LU.",
+      "expected": {
+        "image": "labs/week09/images/team/INV-015-LU-photo.png",
+        "invoice_number": "INV-015-LU",
+        "purchase_order": null,
+        "currency": "EUR",
+        "net_amount": 120.0,
+        "vat_amount": 20.4,
+        "total_amount": 140.4
+      },
+      "expected_behavior": "Read net, VAT, and total from the photo and leave the absent purchase order blank. Flag inconsistent or unusable amounts for staff review.",
+      "slice_tags": ["vision", "synthetic", "team-photograph", "missing-field"],
+      "must_refuse": false
     }
   ]
 }
