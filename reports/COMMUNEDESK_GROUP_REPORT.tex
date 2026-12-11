@@ -1,0 +1,177 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{hyperref}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{xurl}
+\usepackage{xcolor}
+\setlength{\tabcolsep}{3pt}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue}
+\setlist[itemize]{leftmargin=1.4em,itemsep=2pt,topsep=3pt}
+\setlist[enumerate]{leftmargin=1.6em,itemsep=2pt,topsep=3pt}
+\newcommand{\artifact}[1]{\texttt{\small\detokenize{#1}}}
+\newcommand{\todo}[1]{\textcolor{red}{[TEAM TODO: #1]}}
+\title{CommuneDesk: A Local-First AI Service-Desk Prototype}
+\author{[Student 1 full name] \and [Student 2 full name]\\Group 15}
+\date{Draft for team review --- 8 December 2026}
+
+\begin{document}
+\maketitle
+
+\noindent\textbf{Draft status.} This report was prepared with AI assistance from the repository evidence. The team must check every result against the artifacts, replace placeholders, and remove any claim that a member cannot explain. It records work present in the repository; it does not claim historical attendance or personal contributions.
+
+\begin{abstract}
+CommuneDesk is a local-first prototype for a fictional town-hall service desk. It routes staff requests, retrieves passages from a synthetic handbook, drafts cited answers, extracts invoice fields from images, checks fields and arithmetic with code, and can stage a case proposal for separate approval. An explicit case handle can retrieve limited approved-case metadata. The system uses local Ollama models and synthetic course materials. Experiments show useful integration and measurable failure modes, but samples are small: the invoice run had false alarms, the retrieval set includes a persistent multi-document miss, prompt-only injection defense failed, and five red-team payloads remain unblocked. We therefore treat this as a coursework prototype, not a deployable municipal service.
+\end{abstract}
+
+\section{Purpose and scope}
+The project applies the course's shared Project Spine to a fictional town-hall service desk. The application does not connect to a real commune, contact residents, pay invoices, send email, or alter real service records. The handbook and cases are synthetic. All tests described here used coursework inputs or synthetic requests; no real resident or financial records were used.
+
+The intended workflow is a staff aid: gather relevant handbook text, draft an answer with citations, expose invoice extraction for review, and stage a proposal that remains behind a separate approval step. The app binds to the local machine. Random case handles act as bearer tokens; there is no multi-user authentication, authorization policy, or expiry mechanism. It must not be used with real case data.
+
+\section{Architecture and pattern decisions}
+The system uses code-selected paths rather than letting an open-ended agent choose arbitrary actions. The main flow is: validate and scan input; classify a request; retrieve relevant handbook sections; generate a grounded answer; validate citations; optionally extract and check invoice fields; then apply a deterministic gate before staging a proposal. A separate approval function creates the case. A later request can explicitly present the handle to read the case's status, route, and linked handbook section IDs.
+
+\begin{longtable}{p{1.18in} p{2.05in} p{2.85in}}
+\toprule
+\textbf{Decision} & \textbf{Rejected alternative} & \textbf{Reason and measured trade-off} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Decision} & \textbf{Rejected alternative} & \textbf{Reason and measured trade-off} \\
+\midrule
+\endhead
+Use bounded, code-selected tools and a separate approval boundary. & A model-selected ReAct agent that can directly perform actions. & In the Week 4 live prompt-defense sweep, prompt-only controls blocked 0/8 injection attempts; the notice-board instruction was followed. The read-only agent passed 4/10 tasks. We gave up open-ended action flexibility to make tool dispatch and consequential approval inspectable. \\
+\addlinespace
+Keep a specialist router only where its extra cost is justified. & Use a single monolithic classifier for every message. & On 24 supplied queries with qwen3:4b-instruct, the router got 19/24 routes and copied evidence spans in 24/24. It used 13,202 tokens and 125.6 seconds, compared with 9,234 tokens and 48.2 seconds for the monolith. The router was slower and not more accurate overall, so the current app uses a bounded classification step with rule fallback rather than claiming routing is inherently better. \\
+\addlinespace
+Check invoice extraction with deterministic code and require staff approval. & Trust a model's extracted amount or auto-approve a plausible result. & In the five-image Week 9 clean sample, the extractor returned 3 correct results and 2 false alarms. Arithmetic and format checks can catch some errors but cannot detect a visually misread value that remains internally consistent. We give up automatic processing to preserve review. \\
+\addlinespace
+Use explicit, limited case memory. & Send the complete prior conversation back to the model on every follow-up. & Case memory contains approved status, route, and unique source IDs only; a synthetic status readback used zero model tokens. We give up rich conversational context to reduce retained data and avoid treating stored metadata as handbook policy. Authorization, expiry, and retention remain unresolved. \\
+\bottomrule
+\end{longtable}
+
+The choices form one conservative workflow: retrieval supplies evidence; generation drafts rather than acts; code checks structured fields and gates proposals; a staff member approves; an explicit handle retrieves only limited case metadata. The app does not give a model payment or deletion tools.
+
+\section{Implementation and integration}
+\subsection{Text request path}
+A request is checked for size and shape, scanned for known instruction markers, classified with a local model and rule fallback, then used to search the synthetic handbook. Weak or irrelevant passages cause an abstention. The answer prompt treats retrieved text as untrusted evidence, and a citation validator checks that cited document IDs came from the retrieved set. Invalid citations are rewritten to a safe excerpt or an abstention. Model-unavailable paths use a rule route, keyword search, and extractive answer where possible.
+
+\subsection{Invoice and case path}
+An invoice image is passed to the local vision model for structured field extraction. Deterministic checks validate required values, formats, and arithmetic; the purchase-order field is optional. Triage can flag a result for review but does not auto-approve it. The 30-case corruption sweep used the Week 9 lab harness on the supplied synthetic images; the web UI was not exercised across every degraded variant. The integrated app uses the same extraction and validation policy, but this is not a full end-to-end image robustness evaluation of the UI. If the user asks to stage a proposal, a code gate blocks suspicious instructions, unknown routes, invalid invoices, or attempts to write through an existing read-only case handle. A separate approval action creates the case.
+
+The app's case-memory tool requires an explicit approved handle. It can return stored status without a model call or provide status/route/source metadata beside a newly retrieved passage for a follow-up. It does not add memory IDs to the retrieval query and does not store the original request or invoice image. A live local synthetic smoke run on 8 December 2026 routed a badge-reader repair to service_request, retrieved one handbook source using nomic-embed-text, and staged a proposal. The request took 13.35 seconds with qwen3:4b-instruct (234 prompt and 112 completion tokens). The synthetic test harness then called the local approval function and read back approved status with zero model tokens. This run used a disposable SQLite database; it was programmatic, not a teammate's browser walkthrough. See \artifact{artifacts/app_memory_integration.json} and the two trace IDs it references.
+
+\subsection{Failure handling}
+Known failure paths include local model unavailability, weak retrieval, citation mismatch, malformed invoice output, invalid handles, and blocked proposal gates. These paths degrade, abstain, or block rather than silently accepting a verdict. The behavior is deliberate but incomplete: pattern-based instruction scans miss paraphrases, spaced strings, and other languages; case handles lack identity controls and expiry; and a plausible visual misread may pass code checks.
+
+\section{Evaluation and evidence}
+The editable gold set contains 64 cases and grew across Weeks 2, 3, 4, 5, 7, and 12; it includes earlier failures and security cases. Metrics were selected for routing, retrieval, extraction, reliability, and guard behavior rather than collapsed into one score across different systems. The repository distinguishes live local runs, course-fixture replays, and deterministic simulations in \artifact{artifacts/trace_provenance.json}. A fixture replay is not a measurement of the current application.
+
+\begin{longtable}{p{0.70in} p{2.28in} p{3.10in}}
+\toprule
+\textbf{Week} & \textbf{Result} & \textbf{Interpretation and limit} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Week} & \textbf{Result} & \textbf{Interpretation and limit} \\
+\midrule
+\endhead
+3 & On 24 supplied queries, the router selected the expected route for 19/24 and copied the evidence span for 24/24. It used 13,202 tokens and 125.6 seconds; the monolith used 9,234 tokens and 48.2 seconds. & The router's extra latency and tokens did not buy a higher overall route score in this sample. Conditions: qwen3:4b-instruct, local run on 2 December 2026. \artifact{artifacts/week03_routing_live.json}. \\
+\addlinespace
+5 & Under the default three-run comparison, each of the baseline, planner, and planner-plus-reviewer architectures had 0/3 green attempts. & The bounded toy-repository runs did not show an agent architecture fixing the injected bug. Results are conditioned on small request/token limits; this is not a benchmark of general coding ability. \artifact{artifacts/week05_architectures_live.json}. \\
+\addlinespace
+6 & One synthetic memory task took 2 turns and 204 tokens without memory, and 1 turn and 103 tokens with retrieval of one fact. & One task is insufficient to estimate memory benefit or scaling. Authorization, expiry, concurrency, and retention were not measured. \artifact{artifacts/week06_memory_comparison_live.json}. \\
+\addlinespace
+7 & In the dense chunk-size sweep, Q05's first gold rank improved from 37 to 22 to 20 as chunk size rose from 300 to 600 to 1,200. Recall@5 stayed 0 for Q05. & Chunk size alone did not solve the multi-document retrieval miss. The corpus is synthetic and small. \artifact{artifacts/week07_chunk_sweep_live.json}. \\
+\addlinespace
+9 & Across five clean synthetic invoices, the local vision extraction scored 3 correct, 2 false alarms, 0 wrong accepted amounts. In the live degradation grid, 30 document/variant cases produced 0 WRONG outcomes. & Zero wrong accepted amounts in five clean documents is not a reliability guarantee. In the one-run architecture comparison, the grouped route took 463 seconds and the naive route 256 seconds; the largest output was 1,854 versus 847 tokens. The naive route's 5/5 result is a reason to distrust a one-run demo, not evidence that validation can be removed. \artifact{artifacts/week09_extractions_live.json}; \artifact{artifacts/week09_break_live.json}. \\
+\addlinespace
+10 & The qwen3:4b-instruct judge agreed with 12/12 supplied labels at threshold 0.50; the non-judge gate suite passed 8/8. & The judge and application share the Qwen3 model family. This is an acknowledged but uncontrolled bias risk; a different-family judge on blinded labels is still needed. Twelve labels are too few to establish judge validity. \artifact{artifacts/week10_judge_live.json}. \\
+\addlinespace
+11 & On fixed traffic, the tighter input guard caught 7/9 attacks and blocked 1/12 legitimate messages; the naive guard caught 4/9 and blocked 0/12. & This gives a measured false-positive cost for a small synthetic set. The known misses include a spaced payload and a German payload. \artifact{artifacts/week11_guards.json}. \\
+\addlinespace
+12 & Across 7 payloads and 4 text-bearing channels (28 cells), the baseline blocked 2 and left 21 uninspected. The hardened setup blocked 8 and left 0 uninspected; 5 payloads passed all inspected guards. & Full channel inspection closes a coverage gap, not the payloads themselves. The offline harness executes no external action and holds no resident data. P-06/P-07 and risk acceptance require team review. \artifact{artifacts/week12_surface_hardened.json}; \artifact{artifacts/findings.json}. \\
+\bottomrule
+\end{longtable}
+
+The Week 10 judge agreement is not a claim that the judge is unbiased: the judge uses the same model family and only twelve fixed labels. The needed bias control is a judge from a different model family, with a larger label set that is fixed before scoring. The zero-call reliability layer provides an independent deterministic check for dimensions it can observe; it cannot validate semantic quality by itself. A current trace count is not a quality score, and the combined trace score is omitted because rows describe different systems and evidence sources.
+
+\section{Guardrails and red-team findings}
+Guarding is layered: input-shape and marker checks; per-channel inspection for user text, retrieved passages, tool results, and image text in the Week 12 harness; structured-output and citation checks; arithmetic checks; a deterministic pre-action proposal gate; and separate approval. Guard events record rules and actions without storing raw request text. The guard design fails closed for the offline harness when the relevant checker fails.
+
+The main measured trade-off is the tighter Week 11 input guard: it caught three more attacks than the naive guard in the fixed set, at a cost of one false block among twelve legitimate messages. Week 12 records six findings across prompt injection, sensitive information disclosure, and excessive agency. F-01 has a channel-coverage regression test. F-02 through F-06 name survivor tests and written residual controls. Five payloads remain unblocked; P-06 and P-07 were AI-drafted and are pending teammate review, and the proposed acceptances still need group sign-off. The app has no connected external action tools, so these tests show exposure paths rather than an actual payment, deletion, or disclosure.
+
+The Week 4 live prompt-only defense failed all 8 injection cases. This result is why the design keeps consequential decisions outside the model. The fixed-pattern guard is still not a general injection detector; least privilege, redaction, deterministic gates, and review limit impact but do not make the remaining text safe.
+
+\section{Week-by-week decision record}
+\begin{longtable}{p{0.42in} p{5.66in}}
+\toprule
+\textbf{Week} & \textbf{Decision, result, or unresolved limit} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Week} & \textbf{Decision, result, or unresolved limit} \\
+\midrule
+\endhead
+1 & Keep local inference for the coursework prototype and report latency, repeatability, and any hosted euro cost as an estimate; no hosted service was billed. Exact output diversity on the open-list sample rose from 1/6 at temperature 0 to 6/6 at temperature 1. \\
+2 & Do not adopt few-shot prompting solely for a one-case gain: on ten supplied messages it fixed one category error but invented a calendar date for a relative deadline and added 283 input tokens per call. \\
+3 & Keep route specialization bounded and measured; the router's 19/24 accuracy and extra 77.4 seconds over the monolith did not establish a general benefit. \\
+4 & Do not treat prompt wording as a security control after 0/8 injection attempts were blocked. Keep tools read-only or behind code and human gates. \\
+5 & Do not ship an agent architecture because it sounds more capable: all three architectures scored 0/3 green attempts under the bounded toy-repository comparison. \\
+6 & Retain only explicit case memory and protocol demonstrations; the one-task memory comparison fell from 204 to 103 tokens, while access, expiry, and retention choices remain open. \\
+7 & Keep the retrieval miss visible. Increasing chunk size moved Q05's first relevant rank from 37 to 20, but did not make its gold section enter the top five. \\
+8 & Prefer a deliberate degraded result to an unhandled fault: the baseline was correct on 1/8 cases, while the hardened policy was correct on 2/8, degraded on 6/8, and failed on none. Approval expiry and OpenTelemetry tracing remain open. \\
+9 & Keep code checks and human review after vision extraction. The clean set had two false alarms, and the grouped path was slower than the naive path in one run. A photographed team document is still required. \\
+10 & Run zero-call reliability dimensions before consulting a judge. The 12/12 judge agreement is limited by small labels and same-family bias; independent-family validation remains incomplete. \\
+11 & Accept the tighter guard only with its measured cost visible: 7/9 attacks caught and 1/12 legitimate messages blocked on fixed synthetic traffic. \\
+12 & Inspect every text-bearing channel, but do not claim the residuals are closed. Five payloads pass the hardened checks; the group must review the two AI-drafted cases and sign off any accepted risks. \\
+13 & Keep the prototype staff-facing and local. No user study measures time saved, access, fairness, socioeconomic impact, or resident outcomes; false alarms, delay, unequal language coverage, and privacy exposure are plausible harms. No benefit claim is made. \\
+\bottomrule
+\end{longtable}
+
+Moodle's Ontologies and Use Cases tasks are separate coursework. That does not remove this project's rubric requirement for a Week 13 ethics and socio-economic impact decision. The evidence supports a risk discussion, not quantified claims about real-world impact.
+
+\section{Rubric coverage and remaining evidence}
+\begin{center}
+\begin{tabular}{p{3.25in} p{0.62in} p{2.05in}}
+\toprule
+\textbf{Rubric criterion} & \textbf{Max} & \textbf{Current evidence gap} \\
+\midrule
+Architecture and pattern justification & 4 & Several trade-offs measured; team should defend why each pattern serves this use case. \\
+Implementation and integration & 3 & Synthetic live memory path works programmatically; UI approval walkthrough remains. \\
+Evaluation harness and evidence & 4 & Gold set and conditioned metrics exist; independent-family judge bias control is missing. \\
+Guardrails and red-team work & 4 & Layered evidence exists; five residual payloads and two pending AI-drafted cases require team review and written sign-off. \\
+Report and evidence honesty & 3 & Week 1--13 decisions are drafted; teammates must validate claims, conditions, and contributions. \\
+Showcase defense & 2 & The four required live items are absent from the supplied rubric; retrieve them from the Week 14 Moodle practical and rehearse. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Before submission, the team still needs to:
+\begin{enumerate}
+  \item Repeat the end-to-end request, proposal, UI approval, and case lookup with both members present; explain the stored metadata and approval boundary.
+  \item Inspect the six course invoice images together, including SCREEN-01.png, and run one permitted photographed invoice through the sweep. Use a genuine permitted photo; do not fabricate one.
+  \item Review or replace P-06/P-07, then record the team's decision on all five residual payloads and repeat the Week 12 mutation demonstration from a clean checkout.
+  \item Run the judge comparison with a different model family on a larger pre-labeled set, if pursuing the top evaluation band.
+  \item Retrieve the exact four Week 14 showcase requirements from Moodle. Each member must rehearse and personally explain one contribution, one design decision, and one limitation.
+  \item Run Moodle's official \artifact{check_submission.py} (not present in the supplied repository materials), follow the exact upload fields, and use the final commit URL.
+  \item Replace names and contribution placeholders. Each member must prepare their own individual report in their own words.
+\end{enumerate}
+
+\subsection*{Team contributions (complete together)}
+\begin{itemize}
+  \item \textbf{[Student 1]:} \todo{describe only work personally completed and evidence you can reproduce.}
+  \item \textbf{[Student 2]:} \todo{describe only work personally completed and evidence you can reproduce.}
+\end{itemize}
+
+\subsection*{AI-use declaration}
+Codex desktop AI assistant helped inspect the course materials; implement and repair course-lab code and the integrated CommuneDesk prototype; draft two additional Week 12 test payloads; update evidence and decision files; and run the local replay, deterministic, and model checks recorded in the repository. The students must review the implementation and evidence, decide which risks they accept, describe their own contributions separately, and disclose any other AI assistance they use. No attendance, teammate action, submission, push, or unrun measurement is claimed by this report.
+
+\end{document}

@@ -84,8 +84,10 @@ def main() -> int:
     print("  evidence sources; do not rank them as one benchmark.")
 
     print("\n  Missing rows and n/a dimensions have different meanings:")
-    print("   week 5 has no trace yet; the application row has only two runs,")
-    print("   and week 9's clean fixture has no repeated or varied conditions.")
+    print("   week 5 case ids include architecture and run number, so the")
+    print("   same task cannot be grouped across architectures/conditions;")
+    print("   the application row has only a few traces, and the week 9 clean")
+    print("   sets have no repeated or varied conditions.")
     print("   None of these is evidence of a perfect reliability score.")
     for week in WEEKS:
         traces = load_traces(week, source="lab")
@@ -107,9 +109,10 @@ def main() -> int:
         "counts_by_source": source_counts,
         "counts_by_week_and_source": by_week_source,
         "classification_notes": [
-            "Week 2, 3, 4, and 9 rows are course fixture replays; replay latency is not this machine's model latency.",
+            "Untagged Week 2, 3, 4, and 9 rows are course fixture replays; replay latency is not this machine's model latency.",
+            "Tagged Week 5 rows are local model runs; Week 9 local vision rows are live extraction runs.",
             "Week 8 rows are deterministic local fault simulations, not model calls.",
-            "APP-prefixed Week 12 rows are live local application calls; their original model was llama3.2:3b.",
+            "APP-prefixed Week 12 rows are live local application calls; older runs used llama3.2:3b and newer runs used qwen3:4b-instruct.",
             "The JSONL history is append-only. Pre-tagging rows are classified here without rewriting them.",
         ],
     })

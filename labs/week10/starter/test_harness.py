@@ -24,8 +24,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "project_spine"))
 
 import judge as J
-from dimensions import report
-from loader import condition_of, load_goldset, load_traces, source_of
+from dimensions import predictability, report
+from loader import (condition_of, load_goldset, load_traces,
+                    matches_source, source_of)
 
 TRACES = load_traces()
 
@@ -80,6 +81,29 @@ def test_failures_flag_themselves():
     assert value >= 0.5, (
         f"only {value:.0%} of failed runs flagged themselves. "
         f"{dims['predictability'].detail}")
+
+
+def test_explicit_model_error_metadata_flags_a_failed_run():
+    """The Week 5 writer records errors in notes even if its summary step is ok."""
+    traces = [{
+        "outcome": "error",
+        "steps": [{"ok": True}],
+        "notes": {"error_class": "UsageLimitExceeded",
+                  "budget_exhausted": True},
+    }, {
+        "outcome": "blocked",
+        "steps": [{"ok": True}],
+        "notes": {"refused": "UnexpectedModelBehavior"},
+    }]
+    dimension = predictability(traces)
+    assert dimension.value == 1.0, dimension.detail
+
+
+def test_lab_filter_includes_tagged_live_lab_sources():
+    assert matches_source({"notes": {"source": "local lab run"}}, "lab")
+    assert matches_source({"notes": {"source": "local vision run"}}, "lab")
+    assert not matches_source(
+        {"notes": {"source": "course fixture replay"}}, "lab")
 
 
 def test_goldset_cases_are_unique():

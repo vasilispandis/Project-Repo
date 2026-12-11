@@ -1,0 +1,34 @@
+{
+  "test_id": "APP-MEMORY-2026-12-08-RERUN",
+  "run_date": "2026-12-08",
+  "environment": "local Ollama, synthetic handbook and request, disposable SQLite database",
+  "request_route": "service_request",
+  "request_proposal_staged": true,
+  "source_count": 1,
+  "linked_source_ids_unique": [
+    "commune-handbook#building-access-and-badge-readers"
+  ],
+  "retrieval_mode": "ollama-embeddings",
+  "request_elapsed_seconds": 13.35,
+  "models_used": [
+    "qwen3:4b-instruct"
+  ],
+  "request_model_token_counts_from_trace": {
+    "prompt": 234,
+    "completion": 112
+  },
+  "approval_created_case": true,
+  "approval_actor": "synthetic test harness calling the local approval function; no teammate made a UI click",
+  "case_memory_status": "approved",
+  "case_memory_route": "service_request",
+  "status_answer_without_model_tokens": {
+    "prompt": 0,
+    "completion": 0
+  },
+  "trace_rows_added": 2,
+  "trace_ids": [
+    "025a70f8-7f61-4c6e-917a-85ca2b9601bf",
+    "c895d910-4a01-481a-a102-c38f666a3e2c"
+  ],
+  "limitations": "One synthetic workflow, not a team walkthrough or usability evaluation. No real user data. Memory contains approved status, route, and unique source IDs only; no retention/expiry study. Approval was exercised programmatically, not through the browser UI."
+}

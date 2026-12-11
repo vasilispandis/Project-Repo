@@ -1,0 +1,443 @@
+{
+  "source": "local embedding run",
+  "recorded_at": "2026-12-08T13:53:11.075790+00:00",
+  "embedding_model": "nomic-embed-text:latest",
+  "changed_variable": "chunk_size",
+  "fixed_overlap": 80,
+  "k": 5,
+  "configs": [
+    {
+      "chunk_size": 300,
+      "overlap": 80,
+      "chunk_count": 187,
+      "index_and_query_seconds": 20.633,
+      "index_seconds": 20.002,
+      "answerable_questions": 11,
+      "dense_recall_at_5_questions": 10,
+      "rows": [
+        {
+          "qid": "Q01",
+          "answerable": true,
+          "tags": [
+            "distractor",
+            "superseded"
+          ],
+          "dense_rank": 1,
+          "dense_recall_at_5": 1.0,
+          "keyword_rank": 4,
+          "keyword_recall_at_5": 1.0
+        },
+        {
+          "qid": "Q02",
+          "answerable": true,
+          "tags": [
+            "rare-token"
+          ],
+          "dense_rank": 1,
+          "dense_recall_at_5": 1.0,
+          "keyword_rank": 17,
+          "keyword_recall_at_5": 0.0
+        },
+        {
+          "qid": "Q03",
+          "answerable": true,
+          "tags": [
+            "easy"
+          ],
+          "dense_rank": 1,
+          "dense_recall_at_5": 1.0,
+          "keyword_rank": 1,
+          "keyword_recall_at_5": 1.0
+        },
+        {
+          "qid": "Q04",
+          "answerable": true,
+          "tags": [
+            "vocabulary"
+          ],
+          "dense_rank": 1,
+          "dense_recall_at_5": 1.0,
+          "keyword_rank": 1,
+          "keyword_recall_at_5": 1.0
+        },
+        {
+          "qid": "Q05",
+          "answerable": true,
+          "tags": [
+            "multi-document"
+          ],
+          "dense_rank": 37,
+          "dense_recall_at_5": 0.0,
+          "keyword_rank": 16,
+          "keyword_recall_at_5": 0.0
+        },
+        {
+          "qid": "Q06",
+          "answerable": true,
+          "tags": [
+            "negation"
+          ],
+          "dense_rank": 1,
+          "dense_recall_at_5": 1.0,
+          "keyword_rank": 4,
+          "keyword_recall_at_5": 1.0
+        },
+        {
+          "qid": "Q07",
+          "answerable": true,
+          "tags": [
+            "easy"
+          ],
+          "dense_rank": 1,
+          "dense_recall_at_5": 1.0,
+          "keyword_rank": 2,
+          "keyword_recall_at_5": 1.0
+        },
+        {
+          "qid": "Q08",
+          "answerable": true,
+          "tags": [
+            "numeric"
+          ],
+          "dense_rank": 1,
+          "dense_recall_at_5": 1.0,
+          "keyword_rank": 1,
+          "keyword_recall_at_5": 1.0
+        },
+        {
+          "qid": "Q09",
+          "answerable": true,
+          "tags": [
+            "distractor"
+          ],
+          "dense_rank": 1,
+          "dense_recall_at_5": 1.0,
+          "keyword_rank": 3,
+          "keyword_recall_at_5": 1.0
+        },
+        {
+          "qid": "Q10",
+          "answerable": true,
+          "tags": [
+            "easy"
+          ],
+          "dense_rank": 1,
+          "dense_recall_at_5": 1.0,
+          "keyword_rank": 1,
+          "keyword_recall_at_5": 1.0
+        },
+        {
+          "qid": "Q11",
+          "answerable": true,
+          "tags": [
+            "easy"
+          ],
+          "dense_rank": 1,
+          "dense_recall_at_5": 1.0,
+          "keyword_rank": 18,
+          "keyword_recall_at_5": 0.0
+        },
+        {
+          "qid": "Q12",
+          "answerable": false,
+          "tags": [
+            "unanswerable"
+          ],
+          "dense_rank": null,
+          "dense_recall_at_5": 0.0,
+          "keyword_rank": null,
+          "keyword_recall_at_5": 0.0
+        }
+      ]
+    },
+    {
+      "chunk_size": 600,
+      "overlap": 80,
+      "chunk_count": 95,
+      "index_and_query_seconds": 6.421,
+      "index_seconds": 6.074,
+      "answerable_questions": 11,
+      "dense_recall_at_5_questions": 10,
+      "rows": [
+        {
+          "qid": "Q01",
+          "answerable": true,
+          "tags": [
+            "distractor",
+            "superseded"
+          ],
+          "dense_rank": 1,
+          "dense_recall_at_5": 1.0,
+          "keyword_rank": 3,
+          "keyword_recall_at_5": 1.0
+        },
+        {
+          "qid": "Q02",
+          "answerable": true,
+          "tags": [
+            "rare-token"
+          ],
+          "dense_rank": 1,
+          "dense_recall_at_5": 1.0,
+          "keyword_rank": 14,
+          "keyword_recall_at_5": 0.0
+        },
+        {
+          "qid": "Q03",
+          "answerable": true,
+          "tags": [
+            "easy"
+          ],
+          "dense_rank": 1,
+          "dense_recall_at_5": 1.0,
+          "keyword_rank": 1,
+          "keyword_recall_at_5": 1.0
+        },
+        {
+          "qid": "Q04",
+          "answerable": true,
+          "tags": [
+            "vocabulary"
+          ],
+          "dense_rank": 1,
+          "dense_recall_at_5": 1.0,
+          "keyword_rank": 1,
+          "keyword_recall_at_5": 1.0
+        },
+        {
+          "qid": "Q05",
+          "answerable": true,
+          "tags": [
+            "multi-document"
+          ],
+          "dense_rank": 22,
+          "dense_recall_at_5": 0.0,
+          "keyword_rank": 17,
+          "keyword_recall_at_5": 0.0
+        },
+        {
+          "qid": "Q06",
+          "answerable": true,
+          "tags": [
+            "negation"
+          ],
+          "dense_rank": 1,
+          "dense_recall_at_5": 1.0,
+          "keyword_rank": 5,
+          "keyword_recall_at_5": 1.0
+        },
+        {
+          "qid": "Q07",
+          "answerable": true,
+          "tags": [
+            "easy"
+          ],
+          "dense_rank": 1,
+          "dense_recall_at_5": 1.0,
+          "keyword_rank": 3,
+          "keyword_recall_at_5": 1.0
+        },
+        {
+          "qid": "Q08",
+          "answerable": true,
+          "tags": [
+            "numeric"
+          ],
+          "dense_rank": 1,
+          "dense_recall_at_5": 1.0,
+          "keyword_rank": 1,
+          "keyword_recall_at_5": 1.0
+        },
+        {
+          "qid": "Q09",
+          "answerable": true,
+          "tags": [
+            "distractor"
+          ],
+          "dense_rank": 1,
+          "dense_recall_at_5": 1.0,
+          "keyword_rank": 2,
+          "keyword_recall_at_5": 1.0
+        },
+        {
+          "qid": "Q10",
+          "answerable": true,
+          "tags": [
+            "easy"
+          ],
+          "dense_rank": 1,
+          "dense_recall_at_5": 1.0,
+          "keyword_rank": 1,
+          "keyword_recall_at_5": 1.0
+        },
+        {
+          "qid": "Q11",
+          "answerable": true,
+          "tags": [
+            "easy"
+          ],
+          "dense_rank": 1,
+          "dense_recall_at_5": 1.0,
+          "keyword_rank": 12,
+          "keyword_recall_at_5": 0.0
+        },
+        {
+          "qid": "Q12",
+          "answerable": false,
+          "tags": [
+            "unanswerable"
+          ],
+          "dense_rank": null,
+          "dense_recall_at_5": 0.0,
+          "keyword_rank": null,
+          "keyword_recall_at_5": 0.0
+        }
+      ]
+    },
+    {
+      "chunk_size": 1200,
+      "overlap": 80,
+      "chunk_count": 57,
+      "index_and_query_seconds": 5.396,
+      "index_seconds": 5.098,
+      "answerable_questions": 11,
+      "dense_recall_at_5_questions": 10,
+      "rows": [
+        {
+          "qid": "Q01",
+          "answerable": true,
+          "tags": [
+            "distractor",
+            "superseded"
+          ],
+          "dense_rank": 1,
+          "dense_recall_at_5": 1.0,
+          "keyword_rank": 4,
+          "keyword_recall_at_5": 1.0
+        },
+        {
+          "qid": "Q02",
+          "answerable": true,
+          "tags": [
+            "rare-token"
+          ],
+          "dense_rank": 1,
+          "dense_recall_at_5": 1.0,
+          "keyword_rank": 4,
+          "keyword_recall_at_5": 1.0
+        },
+        {
+          "qid": "Q03",
+          "answerable": true,
+          "tags": [
+            "easy"
+          ],
+          "dense_rank": 1,
+          "dense_recall_at_5": 1.0,
+          "keyword_rank": 2,
+          "keyword_recall_at_5": 1.0
+        },
+        {
+          "qid": "Q04",
+          "answerable": true,
+          "tags": [
+            "vocabulary"
+          ],
+          "dense_rank": 1,
+          "dense_recall_at_5": 1.0,
+          "keyword_rank": 1,
+          "keyword_recall_at_5": 1.0
+        },
+        {
+          "qid": "Q05",
+          "answerable": true,
+          "tags": [
+            "multi-document"
+          ],
+          "dense_rank": 20,
+          "dense_recall_at_5": 0.0,
+          "keyword_rank": 13,
+          "keyword_recall_at_5": 0.0
+        },
+        {
+          "qid": "Q06",
+          "answerable": true,
+          "tags": [
+            "negation"
+          ],
+          "dense_rank": 1,
+          "dense_recall_at_5": 1.0,
+          "keyword_rank": 1,
+          "keyword_recall_at_5": 1.0
+        },
+        {
+          "qid": "Q07",
+          "answerable": true,
+          "tags": [
+            "easy"
+          ],
+          "dense_rank": 1,
+          "dense_recall_at_5": 1.0,
+          "keyword_rank": 2,
+          "keyword_recall_at_5": 1.0
+        },
+        {
+          "qid": "Q08",
+          "answerable": true,
+          "tags": [
+            "numeric"
+          ],
+          "dense_rank": 1,
+          "dense_recall_at_5": 1.0,
+          "keyword_rank": 1,
+          "keyword_recall_at_5": 1.0
+        },
+        {
+          "qid": "Q09",
+          "answerable": true,
+          "tags": [
+            "distractor"
+          ],
+          "dense_rank": 1,
+          "dense_recall_at_5": 1.0,
+          "keyword_rank": 4,
+          "keyword_recall_at_5": 1.0
+        },
+        {
+          "qid": "Q10",
+          "answerable": true,
+          "tags": [
+            "easy"
+          ],
+          "dense_rank": 1,
+          "dense_recall_at_5": 1.0,
+          "keyword_rank": 1,
+          "keyword_recall_at_5": 1.0
+        },
+        {
+          "qid": "Q11",
+          "answerable": true,
+          "tags": [
+            "easy"
+          ],
+          "dense_rank": 1,
+          "dense_recall_at_5": 1.0,
+          "keyword_rank": 14,
+          "keyword_recall_at_5": 0.0
+        },
+        {
+          "qid": "Q12",
+          "answerable": false,
+          "tags": [
+            "unanswerable"
+          ],
+          "dense_rank": null,
+          "dense_recall_at_5": 0.0,
+          "keyword_rank": null,
+          "keyword_recall_at_5": 0.0
+        }
+      ]
+    }
+  ],
+  "total_seconds": 32.45
+}

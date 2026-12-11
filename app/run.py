@@ -20,6 +20,7 @@ def _stages() -> int:
         ("Route classification", "local model with deterministic fallback"),
         ("Handbook retrieval", "local embeddings or keyword fallback"),
         ("Grounded answer", "local model; citation guard rewrites unsupported output"),
+        ("Case-memory tool", "explicit handle; reads approved status/route/sections only"),
         ("Invoice image extraction", "schema, amount, code triage, then human approval"),
         ("Proposal gate", "optional; stages a pending proposal, never posts externally"),
         ("Human review", "required before a local proposal becomes an approved case"),
@@ -76,6 +77,8 @@ def main(argv: list[str] | None = None) -> int:
                         help="run only the first N gold cases (for a smoke run)")
     parser.add_argument("--propose", action="store_true",
                         help="stage an eligible action for local human review")
+    parser.add_argument("--case-handle", default=None,
+                        help="reuse approved case status and section context by handle")
     parser.add_argument("--stages", action="store_true",
                         help="print implemented stages without calling a model")
     parser.add_argument("message", nargs="*",
@@ -99,7 +102,8 @@ def main(argv: list[str] | None = None) -> int:
             parser.error("--route request needs a message")
         if args.limit is not None or args.repeat != 1:
             parser.error("--limit and --repeat apply only to --batch")
-        result = process_request(" ".join(args.message), propose=args.propose)
+        result = process_request(" ".join(args.message), propose=args.propose,
+                                 case_handle=args.case_handle)
         if result.get("error"):
             print(result["error"])
             return 1
@@ -109,6 +113,8 @@ def main(argv: list[str] | None = None) -> int:
         print(f"trace:   {result['trace_id']}")
         if result.get("proposal_id"):
             print(f"pending proposal: {result['proposal_id']}")
+        if result.get("case_memory"):
+            print(f"case memory:      {result['case_memory']}")
         return 0
     parser.error("choose --stages, --batch, or --route request MESSAGE")
     return 2

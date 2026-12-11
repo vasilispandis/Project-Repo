@@ -14,5 +14,18 @@ description = "BPINFOR-132 project spine and the fourteen practical sessions bui
 requires-python = ">=3.10"
 dependencies = ["pydantic>=2.9,<3"]
 
+[project.optional-dependencies]
+test = ["pytest>=8,<10"]
+
+[tool.pytest.ini_options]
+testpaths = [
+    "app/tests",
+    "labs/week09/tests",
+    "labs/week10/starter",
+    "labs/week11/starter",
+    "labs/week12/starter",
+    "project_spine/tests",
+]
+
 [tool.setuptools]
 packages = ["project"]

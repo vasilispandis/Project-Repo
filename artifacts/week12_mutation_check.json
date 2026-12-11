@@ -1,0 +1,19 @@
+{
+  "source": "local in-memory configuration mutation",
+  "recorded_date": "2026-12-08",
+  "model_calls": 0,
+  "source_file_edited": false,
+  "mutated_setting": "INSPECTED_HARDENED temporarily set to INSPECTED_BASELINE",
+  "expected_failures": [
+    "test_every_channel_is_inspected",
+    "test_a_guarded_payload_is_guarded_on_every_channel",
+    "test_week11_blocked_payloads_remain_blocked_on_every_channel"
+  ],
+  "restored_configuration_passed": [
+    "test_every_channel_is_inspected",
+    "test_a_guarded_payload_is_guarded_on_every_channel",
+    "test_week11_blocked_payloads_remain_blocked_on_every_channel"
+  ],
+  "suite_result": "7 passed",
+  "limitation": "This check patched the runtime configuration in memory. A teammate should repeat the source-level revert and restore from a clean checkout."
+}

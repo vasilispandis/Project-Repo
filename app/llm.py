@@ -9,6 +9,9 @@ from urllib.request import Request, urlopen
 
 from .config import OLLAMA_URL, CHAT_MODEL, VISION_MODEL, EMBED_MODEL, TEMPERATURE
 
+CHAT_REQUEST_TIMEOUT_SECONDS = 120
+VISION_REQUEST_TIMEOUT_SECONDS = 300
+
 
 class ModelUnavailable(RuntimeError):
     pass
@@ -42,7 +45,10 @@ def chat(system: str, user: str, *, model: str | None = None,
     }
     if json_mode:
         payload["format"] = "json"
-    data, elapsed = _post("/api/chat", payload)
+    # Local vision extraction is substantially slower than text chat on the
+    # course hardware; allow it to finish instead of timing out at two minutes.
+    timeout = VISION_REQUEST_TIMEOUT_SECONDS if image is not None else CHAT_REQUEST_TIMEOUT_SECONDS
+    data, elapsed = _post("/api/chat", payload, timeout=timeout)
     return {
         "text": data.get("message", {}).get("content", ""),
         "model": data.get("model", payload["model"]),

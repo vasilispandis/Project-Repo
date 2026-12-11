@@ -28,6 +28,15 @@ def _page(*, result: dict | None = None, error: str | None = None, case: dict | 
         if result.get("error"):
             status += f'<div class="notice error">{_e(result["error"])}</div>'
         else:
+            memory = result.get("case_memory")
+            if memory:
+                status += (
+                    '<div class="notice"><b>Case memory loaded:</b> '
+                    f'{_e(memory.get("status"))} · route '
+                    f'<code>{_e(memory.get("route"))}</code> · '
+                    f'linked sections: {_e(", ".join(memory.get("source_ids") or []) or "none")}. '
+                    'Only approved case metadata is reused.</div>'
+                )
             status += (
                 '<section class="card"><p class="eyebrow">REQUEST RESULT</p>'
                 f'<p><b>Route:</b> <code>{_e(result.get("route"))}</code> '
@@ -51,6 +60,11 @@ def _page(*, result: dict | None = None, error: str | None = None, case: dict | 
                 status += '</dl>'
             if result.get("invoice_error"):
                 status += f'<div class="notice error">{_e(result["invoice_error"])}</div>'
+            if result.get("proposal_blocked_rule"):
+                status += (
+                    '<div class="notice error">The existing approved case is read-only; '
+                    'no second proposal was staged.</div>'
+                )
             triage = result.get("invoice_triage")
             if triage:
                 triage_class = "notice" if triage.get("eligible_for_automatic_approval") else "notice error"
@@ -98,6 +112,8 @@ code{{overflow-wrap:anywhere;background:#eef3f6;padding:2px 5px;border-radius:4p
 <main><section class="card"><h2>Review a resident request</h2><p class="muted">Use synthetic coursework data only. This app does not contact a real commune or pay invoices.</p>
 <form method="post" action="/request" enctype="multipart/form-data">
 <label for="message">Request or question</label><textarea id="message" name="message" maxlength="{MAX_TEXT_CHARS}" placeholder="Describe the request or ask a question about the fictional handbook."></textarea>
+<label for="case-handle">Existing approved case handle (optional)</label><input id="case-handle" type="text" name="case_handle" maxlength="80" placeholder="Reuse status and handbook-section context from an approved case">
+<p class="muted">The case memory stores only status, route, and linked handbook sections; it does not retain the original message or invoice image.</p>
 <label for="invoice">Invoice image (optional, PNG/JPEG/WebP, max {MAX_UPLOAD_BYTES // (1024 * 1024)} MB)</label><input id="invoice" type="file" name="invoice" accept="image/png,image/jpeg,image/webp">
 <label class="check"><input type="checkbox" name="stage" value="yes"><span>After review, stage a case proposal that will still need a separate approval click.</span></label>
 <button type="submit">Review request</button></form></section>
@@ -189,6 +205,7 @@ class Handler(BaseHTTPRequestHandler):
                 result = process_request(
                     str(fields.get("message", "")), image=image,
                     propose=fields.get("stage") == "yes",
+                    case_handle=str(fields.get("case_handle", "")),
                 )
                 self._send(_page(result=result))
                 return

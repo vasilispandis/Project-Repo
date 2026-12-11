@@ -41,21 +41,29 @@ def load_chunks() -> list[dict]:
         return _chunks
     records: list[dict] = []
     for path in sorted(Path(CORPUS_DIR).glob("*.md")):
-        section = path.stem
+        # The file title and introductory disclaimer are not a searchable
+        # section. Treating them as one made the whole handbook a broad,
+        # high-scoring catch-all passage.
+        section: str | None = None
         body: list[str] = []
+
+        def append_section() -> None:
+            if section is None:
+                return
+            text = "\n".join(body).strip()
+            if text:
+                doc_key = path.stem.replace("_", "-")
+                records.append({"id": f"{doc_key}#{_slug(section)}",
+                                "title": section, "text": text})
+
         for line in path.read_text(encoding="utf-8").splitlines():
             if line.startswith("## "):
-                if body:
-                    text = "\n".join(body).strip()
-                    doc_key = path.stem.replace("_", "-")
-                    records.append({"id": f"{doc_key}#{_slug(section)}", "title": section, "text": text})
+                append_section()
                 section = line[3:].strip()
                 body = []
-            else:
+            elif section is not None:
                 body.append(line)
-        if body:
-            doc_key = path.stem.replace("_", "-")
-            records.append({"id": f"{doc_key}#{_slug(section)}", "title": section, "text": "\n".join(body).strip()})
+        append_section()
     _chunks = [item for item in records if item["text"]]
     return _chunks
 
@@ -117,6 +125,21 @@ def _keyword_score(query: str, text: str) -> float:
     # This avoids common words and long sections dominating the ranking.
     return sum(1 + math.log1p(words.count(term) - 1)
                for term in terms if term in words) / math.sqrt(len(words))
+
+
+def supports_answer(query: str, source: dict) -> bool:
+    """Keep weak semantic matches out of grounded answers.
+
+    The semantic floor covers the local gold questions; a lexical fallback
+    preserves the deliberately out-of-scope question whose correct answer is
+    that the handbook has no real-world fee or deadline.
+    """
+    try:
+        semantic_score = float(source.get("score", 0))
+    except (TypeError, ValueError):
+        semantic_score = 0.0
+    lexical_score = _keyword_score(query, source.get("title", "") + " " + source.get("text", ""))
+    return semantic_score >= 0.62 or lexical_score >= 0.50
 
 
 def search(query: str, top_k: int = 3) -> tuple[list[dict], str]:

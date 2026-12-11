@@ -1,5 +1,6 @@
 .venv/
 .venv-w6-7/
+.venv-w10/
 .uv-cache/
 __pycache__/
 *.egg-info/

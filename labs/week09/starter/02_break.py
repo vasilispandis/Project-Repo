@@ -149,6 +149,29 @@ def main() -> int:
         out["sweep"] = sweep(replay)
     if args.naive:
         out["architecture"] = naive(replay)
+
+    # The long live sweep and the architecture comparison are often run as
+    # separate commands. Preserve the earlier live component so the second
+    # command does not silently erase its evidence artifact.
+    live_path = (Path(__file__).resolve().parents[3]
+                 / "artifacts/week09_break_live.json")
+    if suffix == "live" and live_path.exists():
+        try:
+            previous = json.loads(live_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            previous = {}
+        if (previous.get("source") == "local vision run"
+                and previous.get("model") == VISION_MODEL):
+            component_times = previous.get("component_recorded_at", {})
+            old_timestamp = previous.get("recorded_at")
+            for name in ("sweep", "architecture"):
+                if name not in out and name in previous:
+                    out[name] = previous[name]
+                    component_times.setdefault(name, old_timestamp)
+                elif name in out:
+                    component_times[name] = out["recorded_at"]
+            out["component_recorded_at"] = component_times
+
     write_json(f"artifacts/week09_break_{suffix}.json", out)
     write_json("artifacts/week09_break.json", out)
     return 0

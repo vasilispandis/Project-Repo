@@ -26,6 +26,7 @@ ARTIFACTS = REPO / "artifacts"
 REFERENCE_TRACES = (Path(__file__).resolve().parents[1] / "fixtures"
                     / "reference_traces.jsonl")
 _announced = False
+LAB_SOURCES = {"lab", "local lab run", "local vision run", "local model run"}
 
 
 def traces_path() -> tuple[Path, bool]:
@@ -41,9 +42,9 @@ def traces_path() -> tuple[Path, bool]:
 def source_of(trace: dict) -> str:
     """Classify provenance without treating old untagged rows as live runs.
 
-    Current writers carry an explicit source. This also handles the existing
-    pre-tagging traces: Week 2/3/4 and Week 9 were fixture replays, Week 8 is a
-    deterministic local fault simulation, and the APP-prefixed Week 12 rows
+    Current writers carry an explicit source. This also handles older
+    pre-tagging rows: Week 2/3/4 and Week 9 fixture records are replays, Week 8
+    is a deterministic local fault simulation, and APP-prefixed Week 12 rows
     were live calls through the integrated app. Anything else stays unknown.
     """
     notes = trace.get("notes") or {}
@@ -57,6 +58,16 @@ def source_of(trace: dict) -> str:
     if trace.get("week") == 8:
         return "lab"
     return "legacy source unknown"
+
+
+def matches_source(trace: dict, wanted: str | None) -> bool:
+    actual = source_of(trace)
+    if wanted is None or actual == wanted:
+        return True
+    # Older deterministic lab rows use "lab" while live weekly writers use
+    # source-specific names. Keep the report's lab filter inclusive without
+    # erasing useful distinctions in its provenance totals.
+    return wanted == "lab" and actual in LAB_SOURCES
 
 
 def load_traces(week: int | None = None,
@@ -75,7 +86,7 @@ def load_traces(week: int | None = None,
     rows = [json.loads(line) for line in path.read_text().splitlines()
             if line.strip()]
     return [r for r in rows if (week is None or r["week"] == week)
-            and (source is None or source_of(r) == source)]
+            and matches_source(r, source)]
 
 
 def load_goldset() -> list[dict]:

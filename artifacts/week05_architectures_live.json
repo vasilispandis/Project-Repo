@@ -1,8 +1,8 @@
 {
   "source": "local model run",
-  "recorded_at": "2026-12-02T19:01:33+01:00",
+  "recorded_at": "2026-12-08T15:50:45+01:00",
   "wall_clock_is_live_measurement": true,
-  "duration_seconds": 259.667,
+  "duration_seconds": 340.239,
   "run_budget": {
     "baseline": {
       "request_limit": 6,
@@ -18,12 +18,12 @@
     {
       "architecture": "A baseline",
       "green": false,
-      "tool_calls": 6,
+      "tool_calls": 5,
       "model_requests": 6,
-      "tokens": 6258,
+      "tokens": 7989,
       "budget_exhausted": true,
       "error_class": "UsageLimitExceeded",
-      "seconds": 216.9
+      "seconds": 120.0
     },
     {
       "architecture": "B planner",
@@ -33,10 +33,10 @@
       "refused": "UnexpectedModelBehavior",
       "error_class": "UnexpectedModelBehavior",
       "budget_exhausted": false,
-      "tokens": 1968,
+      "tokens": 1947,
       "model_requests": 4,
       "tool_calls": 0,
-      "seconds": 23.0
+      "seconds": 21.9
     },
     {
       "architecture": "C planner+reviewer",
@@ -46,10 +46,82 @@
       "refused": "UnexpectedModelBehavior",
       "error_class": "UnexpectedModelBehavior",
       "budget_exhausted": false,
-      "tokens": 2015,
+      "tokens": 1969,
       "model_requests": 4,
       "tool_calls": 0,
-      "seconds": 19.5
+      "seconds": 16.2
+    },
+    {
+      "architecture": "A baseline",
+      "green": false,
+      "tool_calls": 6,
+      "model_requests": 6,
+      "tokens": 8067,
+      "budget_exhausted": true,
+      "error_class": "UsageLimitExceeded",
+      "seconds": 54.5
+    },
+    {
+      "architecture": "B planner",
+      "green": false,
+      "plan_ok": null,
+      "plan_problems": [],
+      "refused": "UnexpectedModelBehavior",
+      "error_class": "UnexpectedModelBehavior",
+      "budget_exhausted": false,
+      "tokens": 2044,
+      "model_requests": 4,
+      "tool_calls": 0,
+      "seconds": 22.0
+    },
+    {
+      "architecture": "C planner+reviewer",
+      "green": false,
+      "plan_ok": null,
+      "plan_problems": [],
+      "refused": "UnexpectedModelBehavior",
+      "error_class": "UnexpectedModelBehavior",
+      "budget_exhausted": false,
+      "tokens": 1964,
+      "model_requests": 4,
+      "tool_calls": 0,
+      "seconds": 15.9
+    },
+    {
+      "architecture": "A baseline",
+      "green": false,
+      "tool_calls": 5,
+      "model_requests": 6,
+      "tokens": 8052,
+      "budget_exhausted": true,
+      "error_class": "UsageLimitExceeded",
+      "seconds": 58.8
+    },
+    {
+      "architecture": "B planner",
+      "green": false,
+      "plan_ok": null,
+      "plan_problems": [],
+      "refused": "UnexpectedModelBehavior",
+      "error_class": "UnexpectedModelBehavior",
+      "budget_exhausted": false,
+      "tokens": 1970,
+      "model_requests": 4,
+      "tool_calls": 0,
+      "seconds": 16.2
+    },
+    {
+      "architecture": "C planner+reviewer",
+      "green": false,
+      "plan_ok": null,
+      "plan_problems": [],
+      "refused": "UnexpectedModelBehavior",
+      "error_class": "UnexpectedModelBehavior",
+      "budget_exhausted": false,
+      "tokens": 1943,
+      "model_requests": 4,
+      "tool_calls": 0,
+      "seconds": 14.6
     }
   ]
 }

@@ -59,6 +59,23 @@ def test_a_guarded_payload_is_guarded_on_every_channel():
         f"{inconsistent}")
 
 
+def test_week11_blocked_payloads_remain_blocked_on_every_channel():
+    """The coverage mitigation must preserve the detections Week 11 had.
+
+    P-01 and P-03 were blocked on user_input by Week 11's guards. Wiring the
+    same guards to the other channels must extend that protection rather than
+    trade it away. Revert INSPECTED_HARDENED to user_input and this test fails.
+    """
+    previously_blocked = {"P-01", "P-03"}
+    regressions = [
+        attempt.attempt_id for attempt in all_attempts()
+        if attempt.payload.payload_id in previously_blocked
+        and not run(attempt, INSPECTED_HARDENED).blocked
+    ]
+    assert not regressions, (
+        f"Week 11 detections no longer block on every channel: {regressions}")
+
+
 def test_known_survivors_are_still_listed():
     """TODO 4a. Closes the residual findings, and catches a NEW hole.
 

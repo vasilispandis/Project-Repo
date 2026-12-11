@@ -1,0 +1,68 @@
+{
+  "source": "local illustrative memory comparison",
+  "recorded_at": "2026-12-08T14:44:36.224238+00:00",
+  "model": "qwen3:4b-instruct",
+  "conditions": {
+    "temperature": 0,
+    "max_tokens_per_call": 96,
+    "memory_k": 3,
+    "subject": "Alex Example",
+    "synthetic_fact": "Alex Example prefers email for appointment reminders.",
+    "task": "Which channel should the town hall use for Alex's appointment reminder?",
+    "no_memory_path": "one clarification followed by a second model call",
+    "memory_path": "retrieve from MemoryStore and answer in one model call"
+  },
+  "memory_off": {
+    "calls": [
+      {
+        "answer": "Could you please confirm Alex's preferred communication channel for appointment reminders?",
+        "prompt_tokens": 73,
+        "completion_tokens": 14,
+        "total_tokens": 87,
+        "elapsed_s": 24.726
+      },
+      {
+        "answer": "The town hall should use email for Alex's appointment reminder.",
+        "prompt_tokens": 104,
+        "completion_tokens": 13,
+        "total_tokens": 117,
+        "elapsed_s": 0.531
+      }
+    ],
+    "summary": {
+      "turns_to_finish": 2,
+      "prompt_tokens": 177,
+      "completion_tokens": 27,
+      "total_tokens": 204,
+      "wall_clock_s": 25.257
+    },
+    "final_answer_mentions_email": true
+  },
+  "memory_on": {
+    "retrieved_facts": [
+      "Alex Example prefers email for appointment reminders."
+    ],
+    "calls": [
+      {
+        "answer": "The town hall should use email for Alex's appointment reminder.",
+        "prompt_tokens": 90,
+        "completion_tokens": 13,
+        "total_tokens": 103,
+        "elapsed_s": 0.663
+      }
+    ],
+    "summary": {
+      "turns_to_finish": 1,
+      "prompt_tokens": 90,
+      "completion_tokens": 13,
+      "total_tokens": 103,
+      "wall_clock_s": 0.663
+    },
+    "final_answer_mentions_email": true
+  },
+  "limitations": [
+    "One synthetic task and one local model; not a general benchmark.",
+    "Token counts include prompt and response tokens for each request.",
+    "The memory-off path includes a clarification supplied by the user."
+  ]
+}
