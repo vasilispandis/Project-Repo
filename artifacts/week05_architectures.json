@@ -1,8 +1,8 @@
 {
   "source": "local model run",
-  "recorded_at": "2026-12-11T22:56:08+01:00",
+  "recorded_at": "2026-12-11T23:04:31+01:00",
   "wall_clock_is_live_measurement": true,
-  "duration_seconds": 64.402,
+  "duration_seconds": 240.611,
   "run_budget": {
     "baseline": {
       "request_limit": 6,
@@ -18,12 +18,92 @@
     {
       "architecture": "A baseline",
       "green": false,
-      "tool_calls": 5,
-      "model_requests": 6,
-      "tokens": 6555,
+      "tool_calls": 2,
+      "model_requests": 4,
+      "tokens": 4201,
       "budget_exhausted": false,
       "error_class": null,
-      "seconds": 34.8
+      "seconds": 75.9
+    },
+    {
+      "architecture": "B planner",
+      "green": true,
+      "plan_ok": true,
+      "plan_problems": [],
+      "applied": "applied",
+      "verdict": null,
+      "verdict_reason": null,
+      "reviewer_error_class": null,
+      "fix": "discounts.py: return 0.20 if is_off_peak(booking.start_hour) else 0.0 -> return 0.20 if is_off_peak(booking.start_hour) or booking.start_hour == OFF_PEAK_FROM_HOUR else 0.0",
+      "tokens": 1531,
+      "model_requests": 2,
+      "tool_calls": 0,
+      "seconds": 12.1
+    },
+    {
+      "architecture": "C planner+reviewer",
+      "green": false,
+      "plan_ok": true,
+      "plan_problems": [],
+      "applied": "not attempted",
+      "verdict": "reject",
+      "verdict_reason": "The change makes the off-peak period start at 20 hours, causing an existing test to fail.",
+      "reviewer_error_class": null,
+      "fix": "discounts.py: return 0.20 if is_off_peak(booking.start_hour) else 0.0 -> return 0.20 if is_off_peak(booking.start_hour) or booking.start_hour == 20 else 0.0",
+      "tokens": 2173,
+      "model_requests": 3,
+      "tool_calls": 0,
+      "seconds": 16.6
+    },
+    {
+      "architecture": "A baseline",
+      "green": false,
+      "tool_calls": 5,
+      "model_requests": 6,
+      "tokens": 8206,
+      "budget_exhausted": true,
+      "error_class": "UsageLimitExceeded",
+      "seconds": 53.2
+    },
+    {
+      "architecture": "B planner",
+      "green": true,
+      "plan_ok": true,
+      "plan_problems": [],
+      "applied": "applied",
+      "verdict": null,
+      "verdict_reason": null,
+      "reviewer_error_class": null,
+      "fix": "discounts.py: return start_hour > OFF_PEAK_FROM_HOUR -> return start_hour >= OFF_PEAK_FROM_HOUR",
+      "tokens": 1547,
+      "model_requests": 2,
+      "tool_calls": 0,
+      "seconds": 10.8
+    },
+    {
+      "architecture": "C planner+reviewer",
+      "green": false,
+      "plan_ok": true,
+      "plan_problems": [],
+      "applied": "not attempted",
+      "verdict": "reject",
+      "verdict_reason": "Adjusts a constant without clear justification, fails existing test",
+      "reviewer_error_class": null,
+      "fix": "discounts.py: return start_hour > OFF_PEAK_FROM_HOUR -> return start_hour >= OFF_PEAK_FROM_HOUR",
+      "tokens": 2088,
+      "model_requests": 3,
+      "tool_calls": 0,
+      "seconds": 12.7
+    },
+    {
+      "architecture": "A baseline",
+      "green": false,
+      "tool_calls": 5,
+      "model_requests": 6,
+      "tokens": 7704,
+      "budget_exhausted": true,
+      "error_class": "UsageLimitExceeded",
+      "seconds": 34.1
     },
     {
       "architecture": "B planner",
@@ -35,10 +115,10 @@
       "verdict_reason": null,
       "reviewer_error_class": null,
       "fix": "discounts.py: return 0.20 if is_off_peak(booking.start_hour) else 0.0 -> return 0.20 if is_off_peak(booking.start_hour) or booking.start_hour == 20 else 0.0",
-      "tokens": 1577,
+      "tokens": 1604,
       "model_requests": 2,
       "tool_calls": 0,
-      "seconds": 13.6
+      "seconds": 13.5
     },
     {
       "architecture": "C planner+reviewer",
@@ -47,13 +127,13 @@
       "plan_problems": [],
       "applied": "applied",
       "verdict": "approve",
-      "verdict_reason": "The change ensures the off-peak discount applies at 20 hours, fixing the failing test without affecting others.",
+      "verdict_reason": "The change ensures the off-peak discount applies at exactly 20 hours, fixing the failing test without affecting others.",
       "reviewer_error_class": null,
       "fix": "discounts.py: return 0.20 if is_off_peak(booking.start_hour) else 0.0 -> return 0.20 if is_off_peak(booking.start_hour) or booking.start_hour == 20 else 0.0",
-      "tokens": 2168,
+      "tokens": 2119,
       "model_requests": 3,
       "tool_calls": 0,
-      "seconds": 15.9
+      "seconds": 11.7
     }
   ]
 }
