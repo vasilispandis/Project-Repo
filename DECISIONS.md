@@ -152,7 +152,4 @@ The app uses dense retrieval when available and a keyword fallback so a failed e
 - The local UI was revised into a staff-facing request workspace with visible evidence and a separate approval action. It remains a loopback coursework prototype with no staff sign-in; approval state does not establish reviewer identity or production authorization.
 
 ## AI assistance declaration
-- Codex desktop AI assistant helped inspect the supplied course materials; implement and repair course-lab code and the integrated CommuneDesk prototype; 
-- On December 9, Codex inspected the Moodle brief and rubric, implemented retrieval, approval and CI changes, ran the app rehearsal and Llama judge calibration, and drafted the governance, evaluation, red-team summary, and showcase material for team review. 
-- On December 10, Codex drafted the four paraphrases, extended retrieval and photo evaluation code and tests, and ran the expanded retrieval comparisons and unsupported-fee checks. The report retains the original results and dates.
-- On December 11, Codex prepared the fictional invoice template, converted the photographed page to the evaluation format, implemented the separate OCR baseline, and ran the image experiments. 
+<
