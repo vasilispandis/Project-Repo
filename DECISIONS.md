@@ -152,4 +152,4 @@ The app uses dense retrieval when available and a keyword fallback so a failed e
 - The local UI was revised into a staff-facing request workspace with visible evidence and a separate approval action. It remains a loopback coursework prototype with no staff sign-in; approval state does not establish reviewer identity or production authorization.
 
 ## AI assistance declaration
-- Codex desktop AI assistant helped inspect the supplied course materials; implement and repair course-lab code and the integrated CommuneDesk prototype; draft the two additional Week 12 test payloads; update evidence and decisions; and run replay, deterministic, and live local-model checks recorded above. 
+<

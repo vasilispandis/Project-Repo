@@ -1,0 +1,42 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=1.8cm,includefoot]{geometry}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{microtype}
+\definecolor{navy}{HTML}{20354B}
+\definecolor{teal}{HTML}{00877F}
+\definecolor{muted}{HTML}{52677B}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.35em}
+\pagestyle{empty}
+\titleformat{\section}{\large\bfseries\sffamily\color{navy}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{0.7em}{0.2em}
+\begin{document}
+\sffamily
+{\small\bfseries\color{teal} VASILEIOS PANDIS}\par
+{\fontsize{25}{29}\selectfont\bfseries\color{navy} CommuneDesk}\par
+{\large From a practical service workflow to a staff assistant}\par
+{\small\color{muted} Individual project reflection \quad / \quad University of Luxembourg \quad / \quad December 2026}\par
+\vspace{0.25em}
+{\color{muted}\rule{\linewidth}{0.5pt}}
+
+\section*{My contribution}
+I helped define the project's practical direction as a local-first staff service desk and brought the weekly practical briefs and rubric into the team's planning. I contributed to technical review by personally running a synthetic service request in the web app, checking its route, cited handbook result, and staged approval state, and by capturing and reporting the loading and server errors I encountered. I also pushed for live local-model evidence, asked the team to distinguish live results from replayed evidence, and raised the failed model-free evaluation check for investigation. In reviewing the workflow, I identified and clarified the limitation that the approval action is a human review gate, not authenticated staff access. These contributions shaped the demo, what we verified, and how we explain its limits.
+
+\section*{A request I can explain live}
+I submitted a synthetic request about a broken library badge reader. The app routed it as \texttt{service\_request} and retrieved \texttt{commune-handbook\#building-access-and-badge-readers}. The page showed a processing time of 52.79 seconds and the local Ollama embeddings path. The corresponding trace records 270 input and 98 output tokens; its ID is \texttt{4865712d-b3d0-4ff3-8945-571d8260154d}. The page showed a staged proposal before case creation. This helped me understand why the approval click is separate from the model's drafted answer. It is a demo boundary, not secure staff authorization.
+
+\section*{Where I would take the project}
+I would keep the staff-facing, local-first direction and make the evidence visible to the person using it. Before any real records were considered, I would add staff identity and role checks, define case-handle expiry and data retention, and improve multi-document retrieval. Our Week 7 sweep still left question Q05 outside the top five. Invoice arithmetic checks also cannot catch every plausible visual misread, so a person must compare extracted fields with the original document. The prototype should remain limited to synthetic data and workflow demonstrations until those gaps are addressed.
+
+\vfill
+{\color{muted}\rule{\linewidth}{0.5pt}}\par
+{\small\color{teal} Project commit at draft: \texttt{ad4c194} \hfill Individual report draft}
+\end{document}
+
+
+
