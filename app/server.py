@@ -1,11 +1,15 @@
-"""Loopback-only web UI for the local service-desk coursework prototype."""
+"""Loopback-only web UI for the local service request assistant."""
 from __future__ import annotations
 
 from email import policy
 from email.parser import BytesParser
 from html import escape
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import os
+import secrets
 import sys
+import threading
+import time
 from urllib.parse import parse_qs, unquote, urlparse
 
 from .config import MAX_TEXT_CHARS, MAX_UPLOAD_BYTES
@@ -14,11 +18,34 @@ from .store import approve_proposal, get_case
 
 
 HOST = "127.0.0.1"
-PORT = 8000
+PORT = int(os.environ.get("PORT", "8000"))
+_CSRF_TOKEN_MAX_AGE = 3600
+_CSRF_TOKENS: dict[str, float] = {}
+_CSRF_LOCK = threading.Lock()
 
 
 def _e(value: object) -> str:
     return escape(str(value), quote=True)
+
+
+def _new_csrf_token() -> str:
+    token = secrets.token_urlsafe(32)
+    now = time.time()
+    with _CSRF_LOCK:
+        expired = [key for key, issued in _CSRF_TOKENS.items()
+                   if now - issued > _CSRF_TOKEN_MAX_AGE]
+        for key in expired:
+            _CSRF_TOKENS.pop(key, None)
+        _CSRF_TOKENS[token] = now
+    return token
+
+
+def _consume_csrf_token(token: str) -> bool:
+    if not token:
+        return False
+    with _CSRF_LOCK:
+        issued = _CSRF_TOKENS.pop(token, None)
+    return issued is not None and 0 <= time.time() - issued <= _CSRF_TOKEN_MAX_AGE
 
 
 def _route_label(value: object) -> str:
@@ -83,6 +110,7 @@ def _source_list(sources: list[dict]) -> str:
 
 
 def _page(*, result: dict | None = None, error: str | None = None, case: dict | None = None) -> bytes:
+    csrf_token = _new_csrf_token()
     status_parts: list[str] = []
     if error:
         status_parts.append(
@@ -175,20 +203,21 @@ def _page(*, result: dict | None = None, error: str | None = None, case: dict | 
             if result.get("proposal_id"):
                 proposal = (
                     '<section class="approval-card" aria-labelledby="approval-heading">'
-                    '<p class="eyebrow">FINAL STEP · STAFF REVIEW</p>'
-                    '<h3 id="approval-heading">Proposal staged · staff approval required</h3>'
-                    '<p>Review the request, draft, and supporting material above. No case exists until you approve.</p>'
-                    '<p class="fine-print approval-boundary"><strong>Course demo:</strong> approval is not linked to a signed-in staff identity. '
-                    'Use sample data only; this button does not dispatch work or contact anyone.</p>'
+                    '<p class="eyebrow">HUMAN APPROVAL</p>'
+                    '<h3 id="approval-heading">Review the proposed case</h3>'
+                    '<p>Check the request, answer, and sources above. A case is created only if you approve.</p>'
+                    '<p class="fine-print approval-boundary"><strong>Approval is recorded locally; the app does not identify the reviewer. '
+                    'This button creates a local case only; it does not contact anyone.</p>'
                     '<form id="approval-form" method="post" action="/approve">'
+                    f'<input type="hidden" name="_csrf_token" value="{_e(csrf_token)}">'
                     f'<input type="hidden" name="proposal_id" value="{_e(result["proposal_id"])}">'
-                    '<button class="button button-approve" type="submit">Approve and create demo case</button>'
+                    '<button class="button button-approve" type="submit">Approve and create case</button>'
                     '</form></section>'
                 )
             status_parts.append(
                 '<section class="card result-card" aria-labelledby="result-heading">'
                 '<div class="result-heading"><div><p class="eyebrow">REVIEW COMPLETE</p>'
-                '<h2 id="result-heading">Draft for staff review</h2></div>'
+                '<h2 id="result-heading">Suggested answer</h2></div>'
                 f'<div class="result-meta"><span class="route-badge">{_e(route)}</span>'
                 f'<span class="runtime-badge">Completed in {elapsed:.2f} s</span></div></div>'
                 '<div class="answer-box"><p class="eyebrow">SUGGESTED RESPONSE</p>'
@@ -207,8 +236,8 @@ def _page(*, result: dict | None = None, error: str | None = None, case: dict | 
         status_parts.append(
             '<section class="card case-card" role="status" aria-labelledby="case-heading">'
             '<div class="success-mark" aria-hidden="true">✓</div>'
-            '<p class="eyebrow">APPROVED CASE · DEMO CASE CREATED</p><h2 id="case-heading">Approval recorded</h2>'
-            '<p>The case was created locally. No external system was changed.</p>'
+            '<p class="eyebrow">CASE CREATED</p><h2 id="case-heading">Approval recorded</h2>'
+            '<p>The case was created in this workspace. No official record was changed.</p>'
             '<div class="case-id-wrap"><div><span class="fine-print">Case ID · keep this private</span>'
             f'<code id="case-id-value" class="case-id">{_e(case.get("case_id"))}</code></div>'
             '<button id="copy-case-id" class="button button-secondary" type="button">Copy ID</button></div>'
@@ -223,7 +252,7 @@ def _page(*, result: dict | None = None, error: str | None = None, case: dict | 
     status_html = "\n".join(status_parts)
     document = f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#102b3f"><title>Service Desk Assistant · Local demo</title>
+<meta name="theme-color" content="#102b3f"><title>CommuneDesk | Service request assistant</title>
 <style>
 :root{{--ink:#142c3d;--muted:#5e7180;--line:#dce5eb;--brand:#126b8d;--brand-dark:#0d5572;--paper:#f3f6f8;--surface:#fff;--success:#1d6b50;--warning:#8a5a10;--danger:#a23631;--shadow:0 12px 32px rgba(17,45,65,.07)}}
 *{{box-sizing:border-box}}html{{scroll-behavior:smooth}}body{{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}}
@@ -231,9 +260,10 @@ def _page(*, result: dict | None = None, error: str | None = None, case: dict | 
 .brand{{display:inline-flex;align-items:center;gap:12px;color:#fff;text-decoration:none;font-weight:750;letter-spacing:-.02em}}.brand-mark{{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:#d6edf5;color:#0c4d69;font-size:13px;font-weight:850;letter-spacing:.04em}}
 .local-badge,.status-pill{{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:5px 11px;color:#deeff5;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}}.live-dot{{width:7px;height:7px;border-radius:50%;background:#76d3ac;box-shadow:0 0 0 3px rgba(118,211,172,.15)}}
 main{{padding:36px 0 56px}}.page-intro{{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin:0 0 24px}}.page-intro h1{{margin:0;font-size:clamp(28px,4vw,36px);line-height:1.15;letter-spacing:-.04em}}.page-intro p{{max-width:660px;margin:9px 0 0;color:var(--muted)}}.eyebrow{{margin:0 0 7px;color:var(--brand);font-size:11px;font-weight:800;letter-spacing:.13em;text-transform:uppercase}}
-.card{{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:26px;box-shadow:var(--shadow)}}.demo-notice{{display:flex;gap:13px;align-items:flex-start;margin:0 0 22px;padding:15px 17px;border:1px solid #d5e5ec;border-radius:12px;background:#edf5f8;color:#28485a}}.notice-symbol{{flex:none;width:24px;height:24px;display:grid;place-items:center;border-radius:50%;background:#d6eaf2;color:#195c78;font-weight:800}}.demo-notice p{{margin:2px 0 0;font-size:14px;color:#4b6574}}
+.card{{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:26px;box-shadow:var(--shadow)}}.guidance-notice{{display:flex;gap:13px;align-items:flex-start;margin:0 0 22px;padding:15px 17px;border:1px solid #d5e5ec;border-radius:12px;background:#edf5f8;color:#28485a}}.notice-symbol{{flex:none;width:24px;height:24px;display:grid;place-items:center;border-radius:50%;background:#d6eaf2;color:#195c78;font-weight:800}}.guidance-notice p{{margin:2px 0 0;font-size:14px;color:#4b6574}}
 .workspace-grid{{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(260px,.75fr);gap:20px;align-items:start}}.section-heading{{display:flex;align-items:flex-start;gap:13px;margin:0 0 22px}}.step-number{{flex:none;width:30px;height:30px;border-radius:9px;background:#e8f2f6;color:var(--brand);display:grid;place-items:center;font-size:12px;font-weight:850}}.section-heading h2,.lookup-heading h2{{margin:0;font-size:19px;letter-spacing:-.02em}}.section-heading p{{margin:3px 0 0;color:var(--muted);font-size:14px}}
-label{{display:block;margin:16px 0 6px;font-size:14px;font-weight:700}}textarea,input[type=text],input[type=file]{{width:100%;border:1px solid #c6d3db;border-radius:9px;padding:12px 13px;background:#fff;color:var(--ink);font:inherit;transition:border-color .15s,box-shadow .15s}}textarea{{min-height:142px;resize:vertical;line-height:1.5}}textarea:focus,input:focus{{outline:none;border-color:#3885a2;box-shadow:0 0 0 3px rgba(18,107,141,.13)}}input[type=file]{{padding:9px;background:#fbfcfd}}.field-hint,.fine-print{{margin:6px 0 0;color:var(--muted);font-size:12px}}.field-meta{{display:flex;justify-content:space-between;gap:12px}}
+.prompt-guide{{margin:12px 0 15px;padding:13px;border:1px solid var(--line);border-radius:11px;background:#fbfcfd}}.prompt-guide-heading{{margin:0 0 9px;font-size:13px;font-weight:750}}.prompt-grid{{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}.prompt-option{{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;min-height:62px;padding:10px 12px;border:1px solid #d5e0e6;border-radius:9px;background:#fff;color:var(--ink);font:inherit;text-align:left;cursor:pointer}}.prompt-option:hover,.prompt-option:focus-visible{{border-color:#3885a2;background:#f4fafc;outline:none}}.prompt-option strong{{font-size:13px}}.prompt-option span{{color:var(--muted);font-size:12px;line-height:1.35}}
+label{{display:block;margin:16px 0 6px;font-size:14px;font-weight:700}}.optional-tools{{margin:18px 0;padding:13px 15px;border:1px solid var(--line);border-radius:10px;background:#fbfcfd}}.optional-tools summary{{cursor:pointer;color:var(--brand);font-weight:700}}.optional-tools[open] summary{{margin-bottom:10px}}textarea,input[type=text],input[type=file]{{width:100%;border:1px solid #c6d3db;border-radius:9px;padding:12px 13px;background:#fff;color:var(--ink);font:inherit;transition:border-color .15s,box-shadow .15s}}textarea{{min-height:142px;resize:vertical;line-height:1.5}}textarea:focus,input:focus{{outline:none;border-color:#3885a2;box-shadow:0 0 0 3px rgba(18,107,141,.13)}}input[type=file]{{padding:9px;background:#fbfcfd}}.field-hint,.fine-print{{margin:6px 0 0;color:var(--muted);font-size:12px}}.field-meta{{display:flex;justify-content:space-between;gap:12px}}
 .checkbox-row{{display:flex;align-items:flex-start;gap:10px;margin:18px 0 0;font-size:14px;font-weight:600}}.checkbox-row input{{margin:5px 0 0;accent-color:var(--brand)}}.checkbox-copy span{{display:block;color:var(--muted);font-size:12px;font-weight:400}}
 .button{{display:inline-flex;justify-content:center;align-items:center;gap:8px;min-height:44px;border:1px solid transparent;border-radius:9px;padding:10px 16px;font:inherit;font-size:14px;font-weight:750;text-decoration:none;cursor:pointer;transition:background .15s,border-color .15s,transform .15s}}.button:hover{{transform:translateY(-1px)}}.button:focus-visible{{outline:3px solid #80bad0;outline-offset:2px}}.button:disabled{{opacity:.65;cursor:wait;transform:none}}.button-primary,.button-approve{{background:var(--brand);color:#fff}}.button-primary:hover,.button-approve:hover{{background:var(--brand-dark)}}.button-secondary{{background:#fff;border-color:#c8d6de;color:var(--ink)}}.button-secondary:hover{{background:#f4f8fa}}.form-actions{{display:flex;align-items:center;gap:13px;margin-top:20px}}.form-actions .fine-print{{margin:0}}
 .side-card{{background:#f9fbfc;box-shadow:none}}.side-card h3{{margin:0 0 12px;font-size:15px}}.steps{{display:grid;gap:14px;margin:0;padding:0;list-style:none}}.steps li{{display:grid;grid-template-columns:26px 1fr;gap:10px;align-items:start}}.step-dot{{width:24px;height:24px;border:1px solid #c5dbe4;border-radius:50%;display:grid;place-items:center;color:var(--brand);font-size:11px;font-weight:800}}.steps strong{{display:block;font-size:13px}}.steps span:last-child{{display:block;color:var(--muted);font-size:12px}}.side-divider{{height:1px;background:var(--line);margin:20px 0}}.side-note{{font-size:13px;color:var(--muted)}}.side-note strong{{color:var(--ink)}}
@@ -247,31 +277,41 @@ label{{display:block;margin:16px 0 6px;font-size:14px;font-weight:700}}textarea,
 .processing{{display:flex;align-items:flex-start;gap:13px;margin-top:17px;padding:14px;border:1px solid #c9dfe8;border-radius:11px;background:#f1f8fb}}.processing[hidden]{{display:none}}.spinner{{flex:none;width:20px;height:20px;border:2px solid #c5dce5;border-top-color:var(--brand);border-radius:50%;animation:spin .85s linear infinite;margin-top:2px}}@keyframes spin{{to{{transform:rotate(360deg)}}}}.processing strong{{display:block;font-size:14px}}.processing p{{margin:2px 0;color:var(--muted);font-size:13px}}.processing-time{{display:inline-block;margin-top:4px;color:var(--brand);font-size:12px;font-variant-numeric:tabular-nums}}
 .client-error{{margin-top:12px;color:var(--danger);font-size:13px}}.client-error[hidden]{{display:none}}footer{{border-top:1px solid var(--line);padding:17px 0 24px;color:var(--muted);font-size:12px}}.footer-inner{{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}}
 @media(max-width:820px){{.workspace-grid{{grid-template-columns:1fr}}.side-card{{order:2}}.page-intro{{align-items:flex-start;flex-direction:column}}}}
-@media(max-width:560px){{.shell{{width:min(100% - 24px,1120px)}}main{{padding-top:25px}}.card{{padding:19px}}.result-card{{padding:20px}}.result-heading{{align-items:flex-start;flex-direction:column}}.lookup-layout,.lookup-layout form{{align-items:stretch;flex-direction:column}}.lookup-layout form{{max-width:none}}.lookup-card{{padding:18px}}.case-id-wrap{{align-items:flex-start;flex-direction:column}}.form-actions{{align-items:stretch;flex-direction:column}}.form-actions .button{{width:100%}}}}
+@media(max-width:560px){{.shell{{width:min(100% - 24px,1120px)}}main{{padding-top:25px}}.card{{padding:19px}}.result-card{{padding:20px}}.result-heading{{align-items:flex-start;flex-direction:column}}.lookup-layout,.lookup-layout form{{align-items:stretch;flex-direction:column}}.lookup-layout form{{max-width:none}}.lookup-card{{padding:18px}}.case-id-wrap{{align-items:flex-start;flex-direction:column}}.form-actions{{align-items:stretch;flex-direction:column}}.form-actions .button{{width:100%}}.prompt-grid{{grid-template-columns:1fr}}}}
 @media(prefers-reduced-motion:reduce){{*,*::before,*::after{{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}}}
 </style></head><body>
-<header class="topbar"><div class="shell topbar-inner"><a class="brand" href="/" aria-label="Service Desk Assistant home"><span class="brand-mark" aria-hidden="true">SD</span><span>Service Desk Assistant</span></a><span class="local-badge"><span class="live-dot" aria-hidden="true"></span>Local demo</span></div></header>
+<header class="topbar"><div class="shell topbar-inner"><a class="brand" href="/" aria-label="CommuneDesk home"><span class="brand-mark" aria-hidden="true">SD</span><span>CommuneDesk</span></a><span class="local-badge"><span class="live-dot" aria-hidden="true"></span>Local</span></div></header>
 <main class="shell">
-<section class="page-intro"><div><p class="eyebrow">STAFF WORKSPACE</p><h1>Review a request</h1><p>Find supporting guidance, prepare a response draft, and keep consequential steps under human control.</p></div><span class="status-pill" style="border-color:#d8e2e8;color:#456170;background:#fff">Course project prototype</span></section>
-<div class="demo-notice" role="note"><span class="notice-symbol" aria-hidden="true">i</span><div><strong>Staff review only · course sample guidance</strong><p>Drafts are not sent automatically. This prototype has no staff sign-in; keep real personal and financial details out of the demo.</p></div></div>
+<section class="page-intro"><div><p class="eyebrow">REQUEST WORKSPACE</p><h1>Get help with a request</h1><p>Describe an issue or question. Get a draft answer supported by relevant handbook sections.</p></div><span class="status-pill" style="border-color:#d8e2e8;color:#456170;background:#fff">Local assistant</span></section>
+<div class="guidance-notice" role="note"><span class="notice-symbol" aria-hidden="true">i</span><div><strong>Local request assistant</strong><p>Guidance comes from the included handbook. Nothing is sent to a service team or official system. Use fictional details; approvals are not tied to a verified staff identity.</p></div></div>
 {status_html}
 <div class="workspace-grid"><section class="card" aria-labelledby="request-heading">
-<div class="section-heading"><span class="step-number" aria-hidden="true">01</span><div><h2 id="request-heading">Request review</h2><p>Enter a request in the way a person would describe it.</p></div></div>
-<form id="request-form" method="post" action="/request" enctype="multipart/form-data">
-<label for="message">Request or question</label><textarea id="message" name="message" maxlength="{MAX_TEXT_CHARS}" placeholder="Example: The access reader at the east entrance stopped working this morning. What information should I send to the support team?"></textarea>
-<div class="field-meta"><p class="field-hint">Use a realistic example with personal details removed.</p><p class="field-hint"><span id="char-count">0</span> / {MAX_TEXT_CHARS}</p></div>
-<label for="case-handle">Approved case ID <span class="fine-print">(optional)</span></label><input id="case-handle" type="text" name="case_handle" maxlength="80" autocomplete="off" spellcheck="false" placeholder="Use an ID created by this local demo">
-<p class="field-hint">Loads only the saved status, request type, and linked reference sections.</p>
-<label for="invoice">Invoice image <span class="fine-print">(optional · max {MAX_UPLOAD_BYTES // (1024 * 1024)} MB)</span></label><input id="invoice" type="file" name="invoice" accept="image/png,image/jpeg,image/webp">
-<p class="field-hint">Use a course sample or an image you have permission to process. The demo does not save the image.</p>
-<label class="checkbox-row" for="stage"><input id="stage" type="checkbox" name="stage" value="yes"><span class="checkbox-copy">Prepare a case proposal after review<span>A separate staff approval step will appear with the result.</span></span></label>
+<div class="section-heading"><span class="step-number" aria-hidden="true">01</span><div><h2 id="request-heading">Describe the request</h2><p>Use a sentence or two. Say what happened and what help you need.</p></div></div>
+<form id="request-form" method="post" action="/request" enctype="multipart/form-data"><input type="hidden" name="_csrf_token" value="{_e(csrf_token)}">
+<label for="message">What do you need help with?</label>
+<div class="prompt-guide"><p class="prompt-guide-heading">Choose a common task, or write your own request</p><div class="prompt-grid">
+<button class="prompt-option" type="button" data-prompt="The badge reader at the library east entrance stopped working this morning. Please arrange a repair."><strong>Report a repair</strong><span>Broken badge reader or building access</span></button>
+<button class="prompt-option" type="button" data-prompt="I am unhappy with how my building access issue was handled. Please review the response and explain what information staff need."><strong>Make a complaint</strong><span>Describe what happened and the outcome you want</span></button>
+<button class="prompt-option" type="button" data-prompt="What details should I include when reporting a broken badge reader?"><strong>Ask a handbook question</strong><span>Find out what information staff need</span></button>
+<button class="prompt-option" type="button" data-prompt="I need to report a change of address. What information should I provide before staff confirm the record?"><strong>Address change</strong><span>Ask what details are needed before a change</span></button>
+<button id="invoice-prompt" class="prompt-option" type="button" data-prompt="Please check the attached invoice for missing required fields and arithmetic."><strong>Review an invoice</strong><span>Choose this, then attach an invoice below</span></button>
+</div><p class="field-hint">Choosing a task fills in a starter you can edit. Answers use the included handbook.</p></div>
+<textarea id="message" name="message" maxlength="{MAX_TEXT_CHARS}" placeholder="Describe what happened and what help you need, or choose a starter above."></textarea>
+<div class="field-meta"><p class="field-hint">Use fictional details; do not enter real personal or financial information.</p><p class="field-hint"><span id="char-count">0</span> / {MAX_TEXT_CHARS}</p></div>
+<details class="optional-tools"><summary>Optional: review an invoice or open a saved case</summary>
+<label for="case-handle">Existing case ID</label><input id="case-handle" type="text" name="case_handle" maxlength="80" autocomplete="off" spellcheck="false" placeholder="Enter a case ID from this workspace">
+<p class="field-hint">Shows its saved status, request type, and linked handbook sections.</p>
+<label for="invoice">Invoice image (optional · max {MAX_UPLOAD_BYTES // (1024 * 1024)} MB)</label><input id="invoice" type="file" name="invoice" accept="image/png,image/jpeg,image/webp">
+<p class="field-hint">Use a fictional invoice image. It is processed locally and is not included in the case record.</p>
+</details>
+<label class="checkbox-row" for="stage"><input id="stage" type="checkbox" name="stage" value="yes"><span class="checkbox-copy">Prepare a case after review<span>You will check the answer before a local case is created.</span></span></label>
 <div id="client-error" class="client-error" role="alert" hidden>Enter a request or choose an invoice image first.</div>
-<div class="form-actions"><button id="request-submit" class="button button-primary" type="submit">Review request</button><span class="fine-print">Runs locally on this computer</span></div>
-<div id="processing" class="processing" role="status" aria-live="polite" aria-atomic="true" hidden><span class="spinner" aria-hidden="true"></span><div><strong>Reviewing locally</strong><p id="processing-note">Local model responses can take a minute or more. The first request may take longer while the model loads. Keep this page open.</p><span id="processing-time" class="processing-time" aria-hidden="true">0 seconds elapsed</span></div></div>
+<div class="form-actions"><button id="request-submit" class="button button-primary" type="submit">Get guidance</button><span class="fine-print">Runs locally on this computer</span></div>
+<div id="processing" class="processing" role="status" aria-live="polite" aria-atomic="true" hidden><span class="spinner" aria-hidden="true"></span><div><strong>Preparing your answer</strong><p id="processing-note">The first request can take longer while the local model starts. Keep this page open while the answer is prepared.</p><span id="processing-time" class="processing-time" aria-hidden="true">0 seconds elapsed</span></div></div>
 </form></section>
-<aside class="card side-card"><h3>How review works</h3><ol class="steps"><li><span class="step-dot">1</span><span><strong>Classify</strong><span>The assistant identifies the request type.</span></span></li><li><span class="step-dot">2</span><span><strong>Find evidence</strong><span>Relevant sample guidance supports a draft.</span></span></li><li><span class="step-dot">3</span><span><strong>Review</strong><span>Staff decides whether to stage and approve a demo case.</span></span></li></ol><div class="side-divider"></div><h3>Prototype limits</h3><p class="side-note"><strong>No external actions.</strong> The app does not contact a service team, change a real record, or pay an invoice.</p><p class="side-note">Approval is a course demonstration, not an authenticated staff decision.</p></aside></div>
-<section class="card lookup-card"><div class="lookup-layout"><div class="lookup-heading"><p class="eyebrow">CASE LOOKUP</p><h2>Open a demo case</h2></div><form id="lookup-form"><label for="case-id">Case ID<input id="case-id" type="text" placeholder="Paste the ID shown after approval" required autocomplete="off" spellcheck="false"></label><button class="button button-secondary" type="submit">Open case</button></form></div></section>
-</main><footer><div class="shell footer-inner"><span>Local coursework prototype · course sample guidance</span><span>Case IDs are local demo tokens; keep them private.</span></div></footer>
+<aside class="card side-card"><h3>What happens next</h3><ol class="steps"><li><span class="step-dot">1</span><span><strong>Classify</strong><span>The app identifies the request type.</span></span></li><li><span class="step-dot">2</span><span><strong>Find evidence</strong><span>Relevant handbook sections support the answer.</span></span></li><li><span class="step-dot">3</span><span><strong>Review</strong><span>Review the answer and sources. If needed, approve creation of a local case.</span></span></li></ol><div class="side-divider"></div><h3>What this app does</h3><p class="side-note"><strong>No external actions.</strong> The app does not contact a service team, change an official record, or pay an invoice.</p><p class="side-note">Case approval is saved locally and is not tied to an identified reviewer.</p></aside></div>
+<section class="card lookup-card"><div class="lookup-layout"><div class="lookup-heading"><p class="eyebrow">CASE LOOKUP</p><h2>Find an existing case</h2></div><form id="lookup-form"><label for="case-id">Case ID<input id="case-id" type="text" placeholder="Paste the ID shown after approval" required autocomplete="off" spellcheck="false"></label><button class="button button-secondary" type="submit">Open case</button></form></div></section>
+</main><footer><div class="shell footer-inner"><span>CommuneDesk · Local handbook guidance</span><span>Case IDs allow access to saved case details. Keep them private.</span></div></footer>
 <script>
 (function() {{
  const requestForm = document.getElementById("request-form");
@@ -280,11 +320,33 @@ label{{display:block;margin:16px 0 6px;font-size:14px;font-weight:700}}textarea,
  const charCount = document.getElementById("char-count");
  const clientError = document.getElementById("client-error");
  if (message && charCount) {{
-   const updateCount = function() {{ charCount.textContent = String(message.value.length); }};
+    const updateCount = function() {{ charCount.textContent = String(message.value.length); if (message.value.trim()) clientError.hidden = true; }};
    message.addEventListener("input", updateCount);
+    document.querySelectorAll(".prompt-option").forEach(function(button) {{
+      button.addEventListener("click", function() {{
+        message.value = button.dataset.prompt || "";
+        updateCount();
+        clientError.hidden = true;
+        if (button.id === "invoice-prompt") {{
+          const optionalTools = document.querySelector(".optional-tools");
+          if (optionalTools) {{
+            optionalTools.open = true;
+            optionalTools.scrollIntoView({{behavior:"smooth", block:"nearest"}});
+          }}
+          if (fileInput) fileInput.focus();
+        }} else {{
+          message.focus();
+        }}
+      }});
+    }});
    updateCount();
  }}
- if (requestForm) {{
+  if (fileInput) {{
+    fileInput.addEventListener("change", function() {{
+      if (fileInput.files.length) clientError.hidden = true;
+    }});
+  }}
+  if (requestForm) {{
    requestForm.addEventListener("submit", function(event) {{
      event.preventDefault();
      if (requestForm.dataset.busy === "1") return;
@@ -313,7 +375,7 @@ label{{display:block;margin:16px 0 6px;font-size:14px;font-weight:700}}textarea,
  if (approvalForm) {{
    approvalForm.addEventListener("submit", function() {{
      const button = approvalForm.querySelector("button[type=submit]");
-     if (button) {{ button.disabled = true; button.textContent = "Creating demo case…"; }}
+     if (button) {{ button.disabled = true; button.textContent = "Creating case…"; }}
    }});
  }}
  const lookupForm = document.getElementById("lookup-form");
@@ -343,7 +405,7 @@ class Handler(BaseHTTPRequestHandler):
     server_version = "ServiceDesk/0.2"
 
     def log_message(self, _format: str, *args: object) -> None:
-        # The default access log includes the URL; keep demo logs free of user data.
+        # The default access log includes the URL; keep request details out of access logs.
         return
 
     def _send(self, body: bytes, status: int = 200) -> None:
@@ -402,7 +464,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self) -> None:
         path = urlparse(self.path).path
-        if path == "/":
+        if path in {"/", "/request"}:
             self._send(_page())
             return
         if path.startswith("/case/"):
@@ -414,10 +476,9 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self) -> None:
         try:
-            origin = self.headers.get("Origin")
-            if origin and origin != f"http://{HOST}:{PORT}":
-                raise ValueError("Cross-origin form submissions are not accepted.")
             fields = self._form_data()
+            if not _consume_csrf_token(str(fields.get("_csrf_token", ""))):
+                raise ValueError("This form has expired. Reload the page and try again.")
             path = urlparse(self.path).path
             if path == "/request":
                 image_value = fields.get("_image")
@@ -455,7 +516,7 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def main() -> None:
-    print(f"Service Desk Assistant is listening at http://{HOST}:{PORT} (local machine only). Press Ctrl+C to stop.")
+    print(f"CommuneDesk is listening at http://{HOST}:{PORT} (local machine only). Press Ctrl+C to stop.")
     try:
         ThreadingHTTPServer((HOST, PORT), Handler).serve_forever()
     except OSError as exc:
