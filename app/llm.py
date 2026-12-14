@@ -1,4 +1,4 @@
-"""Small Ollama client. All calls target the local machine, never a hosted API."""
+"""Small Ollama client; the default endpoint is local and can be overridden."""
 from __future__ import annotations
 
 import base64

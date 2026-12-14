@@ -1,0 +1,11 @@
+{
+  "source": "updated local browser routes: follow-up plus Run all checks",
+  "recorded_at": "2026-12-14",
+  "summary": {
+    "followup_flow_passed": true,
+    "all_checks_passed": true,
+    "passed_check_cards": 7,
+    "regression_tests": "26",
+    "app_url": "http://127.0.0.1:8012"
+  }
+}

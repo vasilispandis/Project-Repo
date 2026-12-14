@@ -13,7 +13,7 @@ The course labs use fictional commune data. The included handbook is synthetic a
 - Grounded response generation that must cite retrieved document IDs.
 - Optional invoice extraction with `qwen3-vl:4b` and deterministic field/arithmetic checks. A purchase order is optional.
 - Random case/proposal handles and idempotent human approval in SQLite.
-- An approved case handle can recall only the saved status, route, and linked handbook sections; the app does not retain the original request or invoice image.
+- After explicit approval, a case stores the user-written request summary and suggested answer with its status, route, and linked handbook sections. Invoice images and the full conversation are not stored; older cases created before this change may contain only metadata.
 - Redacted traces and guard events: the logs record rule names and source IDs, not the resident's raw message or blocked text.
 - A retrieval evaluation script and a small editable gold set.
 
@@ -28,6 +28,10 @@ python -m app.server
 ```
 
 Open `http://127.0.0.1:8000`. On a running Ollama server, use `ollama pull` with the model names above, or set `OLLAMA_CHAT_MODEL` to an installed text model. The two optional PowerShell helpers use a separate endpoint on port `11435` with models stored in `.ollama-models` inside the checkout. If Ollama is unavailable, the text demo uses rule routing, keyword retrieval, and an extractive answer with a citation.
+
+## Optional online version
+
+The repository includes a free Render setup in [DEPLOYMENT.md](DEPLOYMENT.md). The hosted instance cannot reach Ollama running on your computer, so online text requests use the handbook and deterministic fallback; invoice image extraction and showcase checks stay local. The free host may sleep when idle and clear its saved cases after a restart. Use example details only.
 
 To score retrieval without model calls:
 

@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: communedesk
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeployTrigger: commit
+    envVars:
+      - key: HOST
+        value: 0.0.0.0
+      - key: PUBLIC_APP
+        value: "1"

@@ -24,7 +24,9 @@ def initialize() -> None:
             created_at TEXT NOT NULL,
             route TEXT NOT NULL,
             source_ids TEXT NOT NULL,
-            status TEXT NOT NULL
+            status TEXT NOT NULL,
+            request_summary TEXT NOT NULL DEFAULT '',
+            suggested_answer TEXT NOT NULL DEFAULT ''
         )""")
         db.execute("""CREATE TABLE IF NOT EXISTS cases (
             case_id TEXT PRIMARY KEY,
@@ -32,11 +34,25 @@ def initialize() -> None:
             created_at TEXT NOT NULL,
             route TEXT NOT NULL,
             source_ids TEXT NOT NULL,
-            status TEXT NOT NULL
+            status TEXT NOT NULL,
+            request_summary TEXT NOT NULL DEFAULT '',
+            suggested_answer TEXT NOT NULL DEFAULT ''
         )""")
+        # Add the human-readable case fields to databases created by earlier app versions.
+        for table in ("proposals", "cases"):
+            columns = {row["name"] for row in db.execute(f"PRAGMA table_info({table})")}
+            if "request_summary" not in columns:
+                db.execute(
+                    f"ALTER TABLE {table} ADD COLUMN request_summary TEXT NOT NULL DEFAULT ''"
+                )
+            if "suggested_answer" not in columns:
+                db.execute(
+                    f"ALTER TABLE {table} ADD COLUMN suggested_answer TEXT NOT NULL DEFAULT ''"
+                )
 
 
-def propose_case(route: str, source_ids: list[str]) -> str:
+def propose_case(route: str, source_ids: list[str], *, request_summary: str = "",
+                 suggested_answer: str = "") -> str:
     initialize()
     proposal_id = secrets.token_urlsafe(18)
     created_at = datetime.now(timezone.utc).isoformat()
@@ -44,8 +60,10 @@ def propose_case(route: str, source_ids: list[str]) -> str:
     unique_source_ids = list(dict.fromkeys(source_ids))
     with closing(_connect()) as db, db:
         db.execute(
-            "INSERT INTO proposals(proposal_id, created_at, route, source_ids, status) VALUES(?,?,?,?,?)",
-            (proposal_id, created_at, route, json.dumps(unique_source_ids), "pending"),
+            "INSERT INTO proposals(proposal_id, created_at, route, source_ids, status, "
+            "request_summary, suggested_answer) VALUES(?,?,?,?,?,?,?)",
+            (proposal_id, created_at, route, json.dumps(unique_source_ids), "pending",
+             request_summary.strip(), suggested_answer.strip()),
         )
     return proposal_id
 
@@ -72,8 +90,10 @@ def approve_proposal(proposal_id: str) -> dict | None:
         case_id = secrets.token_urlsafe(18)
         created_at = datetime.now(timezone.utc).isoformat()
         db.execute(
-            "INSERT INTO cases(case_id, proposal_id, created_at, route, source_ids, status) VALUES(?,?,?,?,?,?)",
-            (case_id, proposal_id, created_at, proposal["route"], proposal["source_ids"], "approved"),
+            "INSERT INTO cases(case_id, proposal_id, created_at, route, source_ids, status, "
+            "request_summary, suggested_answer) VALUES(?,?,?,?,?,?,?,?)",
+            (case_id, proposal_id, created_at, proposal["route"], proposal["source_ids"],
+             "approved", proposal["request_summary"], proposal["suggested_answer"]),
         )
         db.execute("UPDATE proposals SET status='approved' WHERE proposal_id=?", (proposal_id,))
         result = db.execute("SELECT * FROM cases WHERE case_id=?", (case_id,)).fetchone()

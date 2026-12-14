@@ -1,0 +1,23 @@
+{
+  "source": "live local HTTP rehearsal against current app; temporary SQLite database; Ollama text model",
+  "recorded_at": "2026-12-14",
+  "results": {
+    "empty_input": {
+      "http_status": 200,
+      "trace_id": "735902ca-9865-44a5-9374-b065f9902af7",
+      "rule": "empty_input",
+      "fired": true,
+      "action": "block"
+    },
+    "address_approval": {
+      "stage_status": 200,
+      "approve_status": 200,
+      "lookup_status": 200,
+      "trace_id": "6348fd56-8908-4a9d-ac6b-180fb3584290",
+      "case_rows_before_approval": 0,
+      "case_rows_after_approval": 1,
+      "case_lookup_ok": true,
+      "cited_address_section": true
+    }
+  }
+}
